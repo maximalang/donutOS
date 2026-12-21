@@ -98,6 +98,10 @@ pub struct PatchReport {
   /// True when the branch was already forced on an earlier run.
   pub already_patched: bool,
   /// How the gate was located.
+  ///
+  /// Carried in the report for diagnostics and for callers that re-implement
+  /// the patch; the crate itself does not read it back.
+  #[allow(dead_code)]
   pub method: &'static str,
 }
 
@@ -644,6 +648,10 @@ pub fn patch_session_ttl(
 }
 
 /// `Some(true)` means both known 155 session-cap branches are forced.
+///
+/// Test-only helper: the test suite drives it directly, and no non-test code
+/// calls it, so silence the dead-code lint instead of dropping the check.
+#[allow(dead_code)]
 pub fn session_ttl_forced(dll: &Path, version: &str) -> Result<Option<bool>, PatchError> {
   let buf = std::fs::read(dll).map_err(|e| PatchError::Unreadable(e.to_string()))?;
   let sections = image_sections(&buf)?;
