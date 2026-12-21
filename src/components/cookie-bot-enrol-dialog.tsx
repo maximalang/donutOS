@@ -437,9 +437,9 @@ export function CookieBotEnrolDialog({
     () =>
       profiles.map((profile) => ({
         profile,
-        check: preflight(profile, syncPasswordSet),
+        check: preflight(profile, syncPasswordSet, localBuild),
       })),
-    [profiles, syncPasswordSet],
+    [profiles, syncPasswordSet, localBuild],
   );
   const eligible = useMemo(
     () => targets.filter((target) => target.check.eligible),

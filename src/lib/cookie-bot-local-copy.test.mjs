@@ -158,6 +158,48 @@ test("the components select the local copy with an explicit localBuild flag", ()
   );
 });
 
+test("local builds skip the remote preflight gates instead of refusing profiles", () => {
+  const read = (name) =>
+    readFileSync(path.join(HERE, "..", "components", name), "utf8");
+
+  const shared = read("cookie-bot-shared.tsx");
+  assert.match(
+    shared,
+    /export function preflight\(\s*profile: BrowserProfile,\s*syncPasswordSet: boolean,\s*localBuild = false,/,
+    "shared: preflight has no localBuild parameter",
+  );
+  assert.match(
+    shared,
+    /if \(localBuild\) \{[\s\S]*?return ELIGIBLE;/,
+    "shared: local build does not bypass the remote gates",
+  );
+  // The cloud path must keep every gate it has today.
+  assert.match(
+    shared,
+    /code: "noExitNode"/,
+    "shared: remote exit-node gate lost",
+  );
+
+  const dialog = read("cookie-bot-enrol-dialog.tsx");
+  assert.match(
+    dialog,
+    /preflight\(profile, syncPasswordSet, localBuild\)/,
+    "dialog: preflight not given the local-build flag",
+  );
+
+  const table = read("profile-data-table.tsx");
+  assert.match(
+    table,
+    /preflight\(p, syncPasswordSet, localBuild\)/,
+    "table: bulk preflight not given the local-build flag",
+  );
+  assert.match(
+    table,
+    /preflight\(profile, meta\.syncPasswordSet, meta\.localBuild\)/,
+    "table: row preflight not given the local-build flag",
+  );
+});
+
 test("every key the cookie bot components read exists in every locale", () => {
   const read = (name) =>
     readFileSync(path.join(HERE, "..", "components", name), "utf8");

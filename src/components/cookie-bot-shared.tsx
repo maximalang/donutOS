@@ -469,7 +469,15 @@ export function resolvedOs(profile: BrowserProfile): string | null {
 export function preflight(
   profile: BrowserProfile,
   syncPasswordSet: boolean,
+  localBuild = false,
 ): PreflightResult {
+  if (localBuild) {
+    // Free builds warm profiles on this machine through the local engine: the
+    // cloud-only gates (a cloud account, sync, a leaseable exit node) do not
+    // apply, matching run_precondition under the free feature. Refusing a local
+    // profile for lacking them would contradict the local copy.
+    return ELIGIBLE;
+  }
   const syncMode = profile.sync_mode ?? "Disabled";
   if (syncMode === "Disabled") {
     return { eligible: false, code: "syncOff", params: {}, fix: "sync" };
