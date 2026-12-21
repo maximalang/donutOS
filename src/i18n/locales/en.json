@@ -3487,6 +3487,7 @@
     "empty": {
       "title": "No profiles are enrolled",
       "hint": "Pick a profile and the bot warms it on a remote machine at the times you set. Your computer can be off.",
+      "hintLocal": "Pick a profile and the bot warms it on this computer at the times you set. Keep this computer on when a run is due.",
       "cta": "Enrol a profile"
     },
     "lastDay": {
@@ -3624,6 +3625,7 @@
       "titleCount_other": "Enrol {{count}} profiles",
       "editTitle": "Edit schedule",
       "description": "The bot opens the profile on a remote machine and browses the sites you list. Your computer can be off.",
+    "descriptionLocal": "The bot opens the profile on this computer and browses the sites you list. This computer must be on.",
       "summaryNightly": "Runs every day at {{time}}, up to {{minutes}} min each.",
       "summaryWeeknights": "Runs Monday to Friday at {{time}}, up to {{minutes}} min each.",
       "summaryAlternate": "Runs every other day at {{time}}, up to {{minutes}} min each.",

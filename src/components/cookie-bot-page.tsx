@@ -352,6 +352,7 @@ export function CookieBotPage({
               setRunFilter(filter);
               setActiveTab("activity");
             }}
+            localBuild={localBuild}
           />
         </AnimatedTabsContent>
 
@@ -408,7 +409,11 @@ export function CookieBotPage({
             <DialogHeader>
               <DialogTitle>{t("cookieBot.title")}</DialogTitle>
               <DialogDescription>
-                {t("cookieBot.description")}
+                {t(
+                  localBuild
+                    ? "cookieBot.descriptionLocal"
+                    : "cookieBot.description",
+                )}
               </DialogDescription>
             </DialogHeader>
           )}
@@ -439,6 +444,7 @@ export function CookieBotPage({
         onSaved={reload}
         onOpenProfileSync={onOpenProfileSync}
         onAssignProxy={onAssignProxy}
+        localBuild={localBuild}
       />
 
       <DeleteConfirmationDialog

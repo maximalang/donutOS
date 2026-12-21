@@ -3487,6 +3487,7 @@
     "empty": {
       "title": "Keine Profile aufgenommen",
       "hint": "Wählen Sie ein Profil, und der Bot wärmt es zu den von Ihnen festgelegten Zeiten auf einem entfernten Rechner auf. Ihr Computer kann ausgeschaltet sein.",
+      "hintLocal": "Wählen Sie ein Profil, und der Bot wärmt es auf diesem Computer zu den von Ihnen festgelegten Zeiten. Diesen Computer sollten Sie beim Startlauf eingeschaltet lassen.",
       "cta": "Profil aufnehmen"
     },
     "lastDay": {
@@ -3624,6 +3625,7 @@
       "titleCount_other": "{{count}} Profile aufnehmen",
       "editTitle": "Zeitplan bearbeiten",
       "description": "Der Bot öffnet das Profil auf einem entfernten Rechner und besucht die von Ihnen angegebenen Websites. Ihr Computer kann ausgeschaltet sein.",
+    "descriptionLocal": "Der Bot öffnet das Profil auf diesem Computer und besucht die von Ihnen angegebenen Websites. Dieser Computer muss eingeschaltet sein.",
       "summaryNightly": "Läuft jeden Tag um {{time}}, jeweils bis zu {{minutes}} min.",
       "summaryWeeknights": "Läuft Montag bis Freitag um {{time}}, jeweils bis zu {{minutes}} min.",
       "summaryAlternate": "Läuft jeden zweiten Tag um {{time}}, jeweils bis zu {{minutes}} min.",

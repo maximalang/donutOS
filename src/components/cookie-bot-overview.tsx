@@ -87,6 +87,8 @@ interface CookieBotOverviewProps {
   onEditSchedule: (schedule: CookieBotSchedule) => void;
   onRemoveSchedule: (schedule: CookieBotSchedule) => void;
   onJumpToActivity: (filter: RunFilter) => void;
+  /** The local build warms on this machine; its copy says so. */
+  localBuild: boolean;
 }
 
 export function CookieBotOverview({
@@ -103,6 +105,7 @@ export function CookieBotOverview({
   onEditSchedule,
   onRemoveSchedule,
   onJumpToActivity,
+  localBuild,
 }: CookieBotOverviewProps) {
   const { t } = useTranslation();
   const now = useNow(NOW_TICK_MS);
@@ -124,7 +127,11 @@ export function CookieBotOverview({
             {t("cookieBot.empty.title")}
           </p>
           <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
-            {t("cookieBot.empty.hint")}
+            {t(
+              localBuild
+                ? "cookieBot.empty.hintLocal"
+                : "cookieBot.empty.hint",
+            )}
           </p>
         </div>
         <RippleButton size="sm" onClick={onEnrol}>

@@ -3508,6 +3508,7 @@
     "empty": {
       "title": "No hay perfiles inscritos",
       "hint": "Elige un perfil y el bot lo calentará en una máquina remota a las horas que fijes. Tu ordenador puede estar apagado.",
+      "hintLocal": "Elige un perfil y el bot lo calentará en este equipo en las horas que fijes. Debe estar este equipo encendido cuando toque ejecutar.",
       "cta": "Inscribir un perfil"
     },
     "lastDay": {
@@ -3654,6 +3655,7 @@
       "titleCount_many": "Inscribir {{count}} perfiles",
       "editTitle": "Editar programación",
       "description": "El bot abre el perfil en una máquina remota y navega por los sitios que indiques. Tu ordenador puede estar apagado.",
+    "descriptionLocal": "El bot abre el perfil en este equipo y navega por los sitios que indiques. Este equipo debe estar encendido.",
       "summaryNightly": "Se ejecuta cada día a las {{time}}, hasta {{minutes}} min cada vez.",
       "summaryWeeknights": "Se ejecuta de lunes a viernes a las {{time}}, hasta {{minutes}} min cada vez.",
       "summaryAlternate": "Se ejecuta un día sí y otro no a las {{time}}, hasta {{minutes}} min cada vez.",
