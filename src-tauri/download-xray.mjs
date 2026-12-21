@@ -84,6 +84,22 @@ export function xrayDownloadUrl(assetName) {
 // null -LiteralPath. Handing the paths over as environment variables binds
 // them for real and sidesteps quoting of Windows paths and spaces.
 export function windowsExtractionInvocation(archive, destinationDir) {
+  // Drop every case variant of PSModulePath: Windows environment names are
+  // case-insensitive, but process.env keys keep the case they arrived with, so
+  // a plain `delete env.PSModulePath` can leave a differently-cased key behind
+  // and the child would still inherit it. Windows PowerShell 5.1 must not
+  // inherit the PowerShell 7 module path: it would load
+  // Microsoft.PowerShell.Archive 1.2.x, whose Expand-Archive calls the .NET
+  // Core-only 3-argument ExtractToDirectory overload that .NET Framework 4.8
+  // does not implement. 5.1 rebuilds its default module path when the variable
+  // is absent, so remove it rather than guessing a list.
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([key]) => key.toUpperCase() !== "PSMODULEPATH",
+    ),
+  );
+  env.DONUT_XRAY_ARCHIVE = archive;
+  env.DONUT_XRAY_DESTINATION = destinationDir;
   return {
     args: [
       "-NoProfile",
@@ -91,11 +107,7 @@ export function windowsExtractionInvocation(archive, destinationDir) {
       "-Command",
       "Expand-Archive -LiteralPath $env:DONUT_XRAY_ARCHIVE -DestinationPath $env:DONUT_XRAY_DESTINATION -Force",
     ],
-    env: {
-      ...process.env,
-      DONUT_XRAY_ARCHIVE: archive,
-      DONUT_XRAY_DESTINATION: destinationDir,
-    },
+    env,
   };
 }
 
