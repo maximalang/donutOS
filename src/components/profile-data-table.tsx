@@ -377,6 +377,8 @@ interface TableMeta {
   botPendingProfiles: Set<string>;
   /** A sync encryption password seals every synced profile for remote hosts. */
   syncPasswordSet: boolean;
+  /** Free build: profiles warm on this machine, so remote preflight gates are off. */
+  localBuild: boolean;
   onBotEnrol: (profile: BrowserProfile) => void;
   onBotEdit: (profile: BrowserProfile, schedule: CookieBotSchedule) => void;
   onBotRunNow: (profile: BrowserProfile) => void;
@@ -1756,7 +1758,7 @@ const BotCell = React.memo<{
   // `TFunction`, and every other cell in this file resolves it the same way.
   const { t } = useTranslation();
   const { schedule, liveSession } = meta.getProfileBotState(profile.id);
-  const check = preflight(profile, meta.syncPasswordSet);
+  const check = preflight(profile, meta.syncPasswordSet, meta.localBuild);
   const isPending = meta.botPendingProfiles.has(profile.id);
   const isLive = liveSession !== null;
   const nextRun = schedule ? formatNextRun(schedule) : null;
@@ -2151,6 +2153,11 @@ interface ProfilesDataTableProps {
   onDuplicateProfile?: (profile: BrowserProfile) => void;
   onLockProfile?: (profile: BrowserProfile) => void;
   onRunRemote?: (profile: BrowserProfile) => void;
+  /**
+   * The local build warms profiles on this machine, so the enrolment dialog
+   * opened from the row menu must not offer the remote-host copy.
+   */
+  localBuild: boolean;
 }
 
 const EMPTY_LAUNCH_ERRORS: Record<string, string> = {};
@@ -2212,6 +2219,7 @@ export function ProfilesDataTable({
   onDuplicateProfile,
   onLockProfile,
   onRunRemote,
+  localBuild,
   onDeleteSelectedProfiles,
   selectedGroupId,
 }: ProfilesDataTableProps) {
@@ -2589,7 +2597,7 @@ export function ProfilesDataTable({
     const targets = profiles.filter((p) => selectedProfiles.includes(p.id));
     if (targets.length === 0) return;
     const eligible = targets.filter(
-      (p) => preflight(p, syncPasswordSet).eligible,
+      (p) => preflight(p, syncPasswordSet, localBuild).eligible,
     );
     // Same guard as bulk run: an action that can touch nothing says so instead
     // of opening a dialog whose only outcome is a refusal.
@@ -2605,7 +2613,7 @@ export function ProfilesDataTable({
       return;
     }
     setBotScheduleDialog({ profiles: targets, existing: null });
-  }, [profiles, selectedProfiles, syncPasswordSet, t]);
+  }, [profiles, selectedProfiles, syncPasswordSet, localBuild, t]);
 
   // Use shared browser state hook
   const browserState = useBrowserState(
@@ -3069,6 +3077,7 @@ export function ProfilesDataTable({
       getProfileBotState,
       botPendingProfiles,
       syncPasswordSet,
+      localBuild,
       onBotEnrol: handleBotEnrol,
       onBotEdit: handleBotEdit,
       onBotRunNow: (profile: BrowserProfile) => {
@@ -3144,6 +3153,7 @@ export function ProfilesDataTable({
       getProfileBotState,
       botPendingProfiles,
       syncPasswordSet,
+      localBuild,
       handleBotEnrol,
       handleBotEdit,
       handleBotRunNow,
@@ -4933,6 +4943,7 @@ export function ProfilesDataTable({
           // act on it — one-click fixable from the Cookie Bot page and a dead
           // end from the row menu that is the primary entry point.
           onAssignProxy={onAssignProfilesToProxy}
+          localBuild={localBuild}
           onSaved={() => {
             // Clearing after a bulk write mirrors the other bulk actions: the
             // selection has been acted on, and leaving it live invites a second
@@ -4959,24 +4970,24 @@ export function ProfilesDataTable({
         title={t("cookieBot.enrol.confirmBulkTitle", {
           count:
             pendingBulkEnrol?.filter(
-              (p) => preflight(p, syncPasswordSet).eligible,
+              (p) => preflight(p, syncPasswordSet, localBuild).eligible,
             ).length ?? 0,
         })}
         description={t("cookieBot.enrol.confirmBulkDescription", {
           count:
             pendingBulkEnrol?.filter(
-              (p) => preflight(p, syncPasswordSet).eligible,
+              (p) => preflight(p, syncPasswordSet, localBuild).eligible,
             ).length ?? 0,
         })}
         confirmButtonText={t("cookieBot.enrol.confirmBulkButton", {
           count:
             pendingBulkEnrol?.filter(
-              (p) => preflight(p, syncPasswordSet).eligible,
+              (p) => preflight(p, syncPasswordSet, localBuild).eligible,
             ).length ?? 0,
         })}
         confirmButtonVariant="default"
         profileIds={pendingBulkEnrol
-          ?.filter((p) => preflight(p, syncPasswordSet).eligible)
+          ?.filter((p) => preflight(p, syncPasswordSet, localBuild).eligible)
           .map((p) => p.id)}
         profiles={pendingBulkEnrol?.map((p) => ({ id: p.id, name: p.name }))}
       />

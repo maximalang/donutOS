@@ -3487,6 +3487,7 @@
     "empty": {
       "title": "Chưa có hồ sơ nào được đăng ký",
       "hint": "Chọn một hồ sơ và bot sẽ làm ấm nó trên máy từ xa vào những giờ bạn đặt. Máy tính của bạn có thể tắt.",
+      "hintLocal": "Chọn một hồ sơ và bot sẽ làm nó ấm trên máy tính này vào những giờ bạn đặt. Giữ máy tính này bật khi đến giờ chạy.",
       "cta": "Đăng ký một hồ sơ"
     },
     "lastDay": {
@@ -3624,6 +3625,7 @@
       "titleCount_other": "Đăng ký {{count}} hồ sơ",
       "editTitle": "Sửa lịch chạy",
       "description": "Bot mở hồ sơ trên máy từ xa và duyệt các trang bạn liệt kê. Máy tính của bạn có thể tắt.",
+      "descriptionLocal": "Bot mở hồ sơ trên máy tính này và duyệt các trang bạn liệt kê. Máy tính này phải được bật.",
       "summaryNightly": "Chạy mỗi ngày lúc {{time}}, tối đa {{minutes}} phút mỗi lần.",
       "summaryWeeknights": "Chạy từ thứ Hai đến thứ Sáu lúc {{time}}, tối đa {{minutes}} phút mỗi lần.",
       "summaryAlternate": "Chạy cách ngày lúc {{time}}, tối đa {{minutes}} phút mỗi lần.",

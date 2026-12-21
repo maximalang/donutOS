@@ -1059,9 +1059,43 @@ static STREAM_CONNECT: crate::log_streak::Streak =
 static STREAM_DROP: crate::log_streak::Streak =
   crate::log_streak::Streak::new(module_path!(), "Remote session stream");
 
+/// Whether the remote-session stream may run at all.
+///
+/// Pure so the gate is testable without a cloud session: it needs a signed-in
+/// desktop and not the free build, which has local automation but no cloud
+/// account to stream transitions from.
+pub fn should_start_remote_stream(logged_in: bool, free_build: bool) -> bool {
+  !free_build && logged_in
+}
+
+#[cfg(test)]
+mod remote_stream_gate_tests {
+  use super::should_start_remote_stream;
+
+  #[test]
+  fn needs_a_cloud_session_and_not_the_free_build() {
+    assert!(should_start_remote_stream(true, false));
+    assert!(!should_start_remote_stream(false, false));
+    assert!(!should_start_remote_stream(true, true));
+    assert!(!should_start_remote_stream(false, true));
+  }
+}
+
 /// Start or wake the one subscriber that receives session transitions.
-pub fn start_session_events(app: AppHandle) {
+///
+/// The stream needs a real cloud session. The free build has a local session
+/// and no cloud account, and a signed-out desktop has nothing to stream; in
+/// both cases starting it only produces a refusal loop — one warning an hour
+/// and a retry every minute — for a subscriber that can never receive anything.
+pub async fn start_session_events(app: AppHandle) {
   crate::remote_handoff::resume_pending_pulls(&app);
+  if !should_start_remote_stream(
+    crate::cloud_auth::CLOUD_AUTH.is_logged_in().await,
+    cfg!(feature = "free"),
+  ) {
+    log::info!("Remote session stream not started: no cloud session to stream");
+    return;
+  }
   if STREAM_RUNNING.swap(true, Ordering::SeqCst) {
     STREAM_WAKE.notify_one();
     return;

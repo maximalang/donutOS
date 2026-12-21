@@ -3058,6 +3058,7 @@ export default function Home() {
                     profileStatuses={profileStatuses}
                     isLoading={isLoading && profiles.length === 0}
                     showOnboardingEmptyState={profiles.length === 0}
+                    localBuild={localBuild}
                     profiles={profileFilters.rows}
                     filterControls={
                       <TableFilterControls

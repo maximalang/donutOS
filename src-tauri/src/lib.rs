@@ -2364,8 +2364,8 @@ fn get_remote_handoff_states() -> std::collections::HashMap<String, remote_hando
 /// Called once the desktop has a cloud session: signed out there is nothing to
 /// stream and the socket would only be refused on a loop.
 #[tauri::command]
-fn start_remote_session_events(app_handle: tauri::AppHandle) {
-  remote_session::start_session_events(app_handle);
+async fn start_remote_session_events(app_handle: tauri::AppHandle) {
+  remote_session::start_session_events(app_handle).await;
 }
 
 /// Unsubscribe. Safe when nothing is running; called on sign-out.
@@ -3675,7 +3675,7 @@ pub fn run_with_builder(
           // unconditionally because a signed-out desktop has nothing to stream
           // and would only be refused on a loop; the frontend starts it again
           // through `start_remote_session_events` once the user signs in.
-          remote_session::start_session_events(app_handle_cloud.clone());
+          remote_session::start_session_events(app_handle_cloud.clone()).await;
 
           // A session that finished while this machine was shut, or whose pull
           // ran out of retries offline, leaves a profile blocked from launching

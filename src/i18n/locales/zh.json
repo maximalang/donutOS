@@ -3487,6 +3487,7 @@
     "empty": {
       "title": "尚未加入任何配置文件",
       "hint": "选一个配置文件，机器人会在你设定的时间于远程机器上养号。你的电脑可以关机。",
+      "hintLocal": "选择配置文件后，机器人会在您设定的时间在这台计算机上预热。运行时需保持这台计算机开机。",
       "cta": "加入一个配置文件"
     },
     "lastDay": {
@@ -3624,6 +3625,7 @@
       "titleCount_other": "加入 {{count}} 个配置文件",
       "editTitle": "编辑计划",
       "description": "机器人会在远程机器上打开配置文件，浏览你列出的网站。你的电脑可以关机。",
+      "descriptionLocal": "机器人会在这台计算机上打开配置文件，浏览你列出的网站。需要保持这台计算机开机。",
       "summaryNightly": "每天 {{time}} 运行，每次最多 {{minutes}} 分钟。",
       "summaryWeeknights": "周一至周五 {{time}} 运行，每次最多 {{minutes}} 分钟。",
       "summaryAlternate": "隔天 {{time}} 运行，每次最多 {{minutes}} 分钟。",

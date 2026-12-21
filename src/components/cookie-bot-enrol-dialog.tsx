@@ -248,6 +248,11 @@ export interface CookieBotEnrolDialogProps {
   onOpenProfileSync?: (profile: BrowserProfile) => void;
   /** Opens proxy assignment for profiles with no exit node. */
   onAssignProxy?: (profileIds: string[]) => void;
+  /**
+   * The local build warms profiles on this machine, so its copy must not
+   * promise a remote host or that the computer can be off.
+   */
+  localBuild: boolean;
 }
 
 export function CookieBotEnrolDialog({
@@ -258,6 +263,7 @@ export function CookieBotEnrolDialog({
   onSaved,
   onOpenProfileSync,
   onAssignProxy,
+  localBuild,
 }: CookieBotEnrolDialogProps) {
   const { t } = useTranslation();
   const { user } = useCloudAuth();
@@ -431,9 +437,9 @@ export function CookieBotEnrolDialog({
     () =>
       profiles.map((profile) => ({
         profile,
-        check: preflight(profile, syncPasswordSet),
+        check: preflight(profile, syncPasswordSet, localBuild),
       })),
-    [profiles, syncPasswordSet],
+    [profiles, syncPasswordSet, localBuild],
   );
   const eligible = useMemo(
     () => targets.filter((target) => target.check.eligible),
@@ -797,7 +803,11 @@ export function CookieBotEnrolDialog({
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
-            {t("cookieBot.enrol.description")}
+            {t(
+              localBuild
+                ? "cookieBot.enrol.descriptionLocal"
+                : "cookieBot.enrol.description",
+            )}
           </DialogDescription>
         </DialogHeader>
 

@@ -1052,7 +1052,7 @@ impl Downloader {
         let error = format!("Wayfern engine patch/smoke failed: {why}");
         let _ = events::emit(
           "download-progress",
-          &DownloadProgress::failed(&browser_str, &version, Some(error.clone())),
+          DownloadProgress::failed(&browser_str, &version, Some(error.clone())),
         );
         log::error!("{error}");
         return Err(error.into());

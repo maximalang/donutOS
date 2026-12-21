@@ -3508,6 +3508,7 @@
     "empty": {
       "title": "Nenhum perfil inscrito",
       "hint": "Escolha um perfil e o bot o aquece em uma máquina remota nos horários que você definir. Seu computador pode ficar desligado.",
+      "hintLocal": "Escolha um perfil e o bot o aquece neste computador nos horários que você definir. Deixe este computador ligado quando a execução for devido.",
       "cta": "Inscrever um perfil"
     },
     "lastDay": {
@@ -3654,6 +3655,7 @@
       "titleCount_many": "Inscrever {{count}} perfis",
       "editTitle": "Editar agenda",
       "description": "O bot abre o perfil em uma máquina remota e navega pelos sites que você listar. Seu computador pode ficar desligado.",
+      "descriptionLocal": "O bot abre o perfil neste computador e navega pelos sites que você listar. Este computador precisa estar ligado.",
       "summaryNightly": "Executa todos os dias às {{time}}, até {{minutes}} min por vez.",
       "summaryWeeknights": "Executa de segunda a sexta às {{time}}, até {{minutes}} min por vez.",
       "summaryAlternate": "Executa em dias alternados às {{time}}, até {{minutes}} min por vez.",

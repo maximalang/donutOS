@@ -595,9 +595,7 @@ mod tests {
     let result = BrowserVersionManager::instance()
       .get_browser_release_types("wayfern")
       .await;
-    let error = result
-      .err()
-      .expect("free builds must not fetch Wayfern metadata");
+    let error = result.expect_err("free builds must not fetch Wayfern metadata");
     assert!(error.to_string().contains("disabled in free builds"));
   }
 
