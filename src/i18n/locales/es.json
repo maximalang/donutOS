@@ -3655,7 +3655,7 @@
       "titleCount_many": "Inscribir {{count}} perfiles",
       "editTitle": "Editar programación",
       "description": "El bot abre el perfil en una máquina remota y navega por los sitios que indiques. Tu ordenador puede estar apagado.",
-    "descriptionLocal": "El bot abre el perfil en este equipo y navega por los sitios que indiques. Este equipo debe estar encendido.",
+      "descriptionLocal": "El bot abre el perfil en este equipo y navega por los sitios que indiques. Este equipo debe estar encendido.",
       "summaryNightly": "Se ejecuta cada día a las {{time}}, hasta {{minutes}} min cada vez.",
       "summaryWeeknights": "Se ejecuta de lunes a viernes a las {{time}}, hasta {{minutes}} min cada vez.",
       "summaryAlternate": "Se ejecuta un día sí y otro no a las {{time}}, hasta {{minutes}} min cada vez.",

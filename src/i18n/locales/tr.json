@@ -3625,7 +3625,7 @@
       "titleCount_other": "{{count}} profili kaydet",
       "editTitle": "Zamanlamayı düzenle",
       "description": "Bot, profili uzak bir makinede açar ve listelediğiniz siteleri gezer. Bilgisayarınız kapalı olabilir.",
-    "descriptionLocal": "Bu bilgisayar üzerinde profili açar ve listelediğiniz siteleri gezinir. Bu bilgisayarın açık olması gerekir.",
+      "descriptionLocal": "Bu bilgisayar üzerinde profili açar ve listelediğiniz siteleri gezinir. Bu bilgisayarın açık olması gerekir.",
       "summaryNightly": "Her gün {{time}} saatinde, her seferinde en fazla {{minutes}} dk çalışır.",
       "summaryWeeknights": "Pazartesiden cumaya {{time}} saatinde, her seferinde en fazla {{minutes}} dk çalışır.",
       "summaryAlternate": "Gün aşırı {{time}} saatinde, her seferinde en fazla {{minutes}} dk çalışır.",

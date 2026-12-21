@@ -3655,7 +3655,7 @@
       "titleCount_many": "Inscrire {{count}} profils",
       "editTitle": "Modifier la planification",
       "description": "Le bot ouvre le profil sur une machine distante et parcourt les sites que vous indiquez. Votre ordinateur peut rester éteint.",
-    "descriptionLocal": "Le bot ouvre le profil sur cet ordinateur et parcourt les sites que vous indiquez. Cet ordinateur doit être allumé.",
+      "descriptionLocal": "Le bot ouvre le profil sur cet ordinateur et parcourt les sites que vous indiquez. Cet ordinateur doit être allumé.",
       "summaryNightly": "S'exécute chaque jour à {{time}}, jusqu'à {{minutes}} min à chaque fois.",
       "summaryWeeknights": "S'exécute du lundi au vendredi à {{time}}, jusqu'à {{minutes}} min à chaque fois.",
       "summaryAlternate": "S'exécute un jour sur deux à {{time}}, jusqu'à {{minutes}} min à chaque fois.",

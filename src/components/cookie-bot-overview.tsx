@@ -128,9 +128,7 @@ export function CookieBotOverview({
           </p>
           <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
             {t(
-              localBuild
-                ? "cookieBot.empty.hintLocal"
-                : "cookieBot.empty.hint",
+              localBuild ? "cookieBot.empty.hintLocal" : "cookieBot.empty.hint",
             )}
           </p>
         </div>

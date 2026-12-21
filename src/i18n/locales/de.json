@@ -3625,7 +3625,7 @@
       "titleCount_other": "{{count}} Profile aufnehmen",
       "editTitle": "Zeitplan bearbeiten",
       "description": "Der Bot öffnet das Profil auf einem entfernten Rechner und besucht die von Ihnen angegebenen Websites. Ihr Computer kann ausgeschaltet sein.",
-    "descriptionLocal": "Der Bot öffnet das Profil auf diesem Computer und besucht die von Ihnen angegebenen Websites. Dieser Computer muss eingeschaltet sein.",
+      "descriptionLocal": "Der Bot öffnet das Profil auf diesem Computer und besucht die von Ihnen angegebenen Websites. Dieser Computer muss eingeschaltet sein.",
       "summaryNightly": "Läuft jeden Tag um {{time}}, jeweils bis zu {{minutes}} min.",
       "summaryWeeknights": "Läuft Montag bis Freitag um {{time}}, jeweils bis zu {{minutes}} min.",
       "summaryAlternate": "Läuft jeden zweiten Tag um {{time}}, jeweils bis zu {{minutes}} min.",

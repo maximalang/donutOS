@@ -2151,6 +2151,11 @@ interface ProfilesDataTableProps {
   onDuplicateProfile?: (profile: BrowserProfile) => void;
   onLockProfile?: (profile: BrowserProfile) => void;
   onRunRemote?: (profile: BrowserProfile) => void;
+  /**
+   * The local build warms profiles on this machine, so the enrolment dialog
+   * opened from the row menu must not offer the remote-host copy.
+   */
+  localBuild: boolean;
 }
 
 const EMPTY_LAUNCH_ERRORS: Record<string, string> = {};
@@ -2212,6 +2217,7 @@ export function ProfilesDataTable({
   onDuplicateProfile,
   onLockProfile,
   onRunRemote,
+  localBuild,
   onDeleteSelectedProfiles,
   selectedGroupId,
 }: ProfilesDataTableProps) {
@@ -4933,6 +4939,7 @@ export function ProfilesDataTable({
           // act on it — one-click fixable from the Cookie Bot page and a dead
           // end from the row menu that is the primary entry point.
           onAssignProxy={onAssignProfilesToProxy}
+          localBuild={localBuild}
           onSaved={() => {
             // Clearing after a bulk write mirrors the other bulk actions: the
             // selection has been acted on, and leaving it live invites a second

@@ -3655,7 +3655,7 @@
       "titleCount_many": "Inscrever {{count}} perfis",
       "editTitle": "Editar agenda",
       "description": "O bot abre o perfil em uma máquina remota e navega pelos sites que você listar. Seu computador pode ficar desligado.",
-    "descriptionLocal": "O bot abre o perfil neste computador e navega pelos sites que você listar. Este computador precisa estar ligado.",
+      "descriptionLocal": "O bot abre o perfil neste computador e navega pelos sites que você listar. Este computador precisa estar ligado.",
       "summaryNightly": "Executa todos os dias às {{time}}, até {{minutes}} min por vez.",
       "summaryWeeknights": "Executa de segunda a sexta às {{time}}, até {{minutes}} min por vez.",
       "summaryAlternate": "Executa em dias alternados às {{time}}, até {{minutes}} min por vez.",

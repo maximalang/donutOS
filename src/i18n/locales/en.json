@@ -3625,7 +3625,7 @@
       "titleCount_other": "Enrol {{count}} profiles",
       "editTitle": "Edit schedule",
       "description": "The bot opens the profile on a remote machine and browses the sites you list. Your computer can be off.",
-    "descriptionLocal": "The bot opens the profile on this computer and browses the sites you list. This computer must be on.",
+      "descriptionLocal": "The bot opens the profile on this computer and browses the sites you list. This computer must be on.",
       "summaryNightly": "Runs every day at {{time}}, up to {{minutes}} min each.",
       "summaryWeeknights": "Runs Monday to Friday at {{time}}, up to {{minutes}} min each.",
       "summaryAlternate": "Runs every other day at {{time}}, up to {{minutes}} min each.",

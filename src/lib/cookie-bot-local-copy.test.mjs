@@ -39,9 +39,15 @@ const locales = readdirSync(LOCALES)
   });
 
 test("every locale has both Cookie Bot local strings", () => {
-  assert.ok(locales.length >= 11, `expected 11+ locales, found ${locales.length}`);
+  assert.ok(
+    locales.length >= 11,
+    `expected 11+ locales, found ${locales.length}`,
+  );
   for (const [lang, keys] of locales) {
-    for (const key of ["cookieBot.empty.hintLocal", "cookieBot.enrol.descriptionLocal"]) {
+    for (const key of [
+      "cookieBot.empty.hintLocal",
+      "cookieBot.enrol.descriptionLocal",
+    ]) {
       const value = keys.get(key);
       assert.equal(typeof value, "string", `${lang}: missing ${key}`);
       assert.ok(value.trim().length > 20, `${lang}: ${key} looks empty`);
@@ -55,8 +61,16 @@ test("the local and remote variants are distinct in every locale", () => {
     const emptyRemote = keys.get("cookieBot.empty.hint");
     const enrolLocal = keys.get("cookieBot.enrol.descriptionLocal");
     const enrolRemote = keys.get("cookieBot.enrol.description");
-    assert.notEqual(emptyLocal, emptyRemote, `${lang}: empty hint variants collapsed`);
-    assert.notEqual(enrolLocal, enrolRemote, `${lang}: enrol variants collapsed`);
+    assert.notEqual(
+      emptyLocal,
+      emptyRemote,
+      `${lang}: empty hint variants collapsed`,
+    );
+    assert.notEqual(
+      enrolLocal,
+      enrolRemote,
+      `${lang}: enrol variants collapsed`,
+    );
   }
 });
 
@@ -76,7 +90,10 @@ test("the local strings do not claim a remote host or a powered-off computer", (
     /远程机器/i,
   ];
   for (const [lang, keys] of locales) {
-    for (const key of ["cookieBot.empty.hintLocal", "cookieBot.enrol.descriptionLocal"]) {
+    for (const key of [
+      "cookieBot.empty.hintLocal",
+      "cookieBot.enrol.descriptionLocal",
+    ]) {
       const value = keys.get(key);
       const hit = markers.find((marker) => marker.test(value));
       assert.ok(!hit, `${lang}: ${key} still mentions a remote host: ${value}`);
@@ -85,19 +102,44 @@ test("the local strings do not claim a remote host or a powered-off computer", (
 });
 
 test("the components select the local copy with an explicit localBuild flag", () => {
-  const read = (name) => readFileSync(path.join(HERE, "..", "components", name), "utf8");
+  const read = (name) =>
+    readFileSync(path.join(HERE, "..", "components", name), "utf8");
 
   const overview = read("cookie-bot-overview.tsx");
   assert.match(overview, /localBuild:\s*boolean/, "overview: prop missing");
-  assert.match(overview, /cookieBot\.empty\.hintLocal/, "overview: local hint not wired");
-  assert.match(overview, /cookieBot\.empty\.hint\b/, "overview: remote hint not kept");
+  assert.match(
+    overview,
+    /cookieBot\.empty\.hintLocal/,
+    "overview: local hint not wired",
+  );
+  assert.match(
+    overview,
+    /cookieBot\.empty\.hint\b/,
+    "overview: remote hint not kept",
+  );
 
   const dialog = read("cookie-bot-enrol-dialog.tsx");
   assert.match(dialog, /localBuild:\s*boolean/, "dialog: prop missing");
-  assert.match(dialog, /cookieBot\.enrol\.descriptionLocal/, "dialog: local text not wired");
-  assert.match(dialog, /cookieBot\.enrol\.description\b/, "dialog: remote text not kept");
+  assert.match(
+    dialog,
+    /cookieBot\.enrol\.descriptionLocal/,
+    "dialog: local text not wired",
+  );
+  assert.match(
+    dialog,
+    /cookieBot\.enrol\.description\b/,
+    "dialog: remote text not kept",
+  );
 
   const page = read("cookie-bot-page.tsx");
-  assert.match(page, /cookieBot\.descriptionLocal/, "page: local header not wired");
-  assert.match(page, /localBuild=\{localBuild\}/, "page: flag not passed to dialogs");
+  assert.match(
+    page,
+    /cookieBot\.descriptionLocal/,
+    "page: local header not wired",
+  );
+  assert.match(
+    page,
+    /localBuild=\{localBuild\}/,
+    "page: flag not passed to dialogs",
+  );
 });
