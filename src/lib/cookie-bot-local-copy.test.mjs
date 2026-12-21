@@ -198,6 +198,28 @@ test("local builds skip the remote preflight gates instead of refusing profiles"
     /preflight\(profile, meta\.syncPasswordSet, meta\.localBuild\)/,
     "table: row preflight not given the local-build flag",
   );
+  assert.doesNotMatch(
+    table,
+    /preflight\(\s*p,\s*syncPasswordSet\s*\)/,
+    "table: a 2-arg preflight call remains",
+  );
+
+  const page = read("cookie-bot-page.tsx");
+  assert.match(
+    page,
+    /preflight\(profile, syncPasswordSet, localBuild\)/,
+    "page: picker preflight not given the local-build flag",
+  );
+  assert.match(
+    page,
+    /<EnrolPickerDialog[\s\S]*?localBuild=\{localBuild\}/,
+    "page: enrol picker not given the local-build flag",
+  );
+  assert.doesNotMatch(
+    page,
+    /preflight\(\s*profile,\s*syncPasswordSet\s*\)/,
+    "page: a 2-arg preflight call remains",
+  );
 });
 
 test("every key the cookie bot components read exists in every locale", () => {

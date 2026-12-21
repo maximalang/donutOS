@@ -4987,7 +4987,7 @@ export function ProfilesDataTable({
         })}
         confirmButtonVariant="default"
         profileIds={pendingBulkEnrol
-          ?.filter((p) => preflight(p, syncPasswordSet).eligible)
+          ?.filter((p) => preflight(p, syncPasswordSet, localBuild).eligible)
           .map((p) => p.id)}
         profiles={pendingBulkEnrol?.map((p) => ({ id: p.id, name: p.name }))}
       />

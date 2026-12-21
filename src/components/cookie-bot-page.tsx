@@ -425,6 +425,7 @@ export function CookieBotPage({
         isOpen={pickerOpen}
         profiles={profiles}
         enrolledIds={enrolledIds}
+        localBuild={localBuild}
         onClose={() => {
           setPickerOpen(false);
         }}
@@ -497,12 +498,14 @@ function EnrolPickerDialog({
   enrolledIds,
   onClose,
   onConfirm,
+  localBuild,
 }: {
   isOpen: boolean;
   profiles: BrowserProfile[];
   enrolledIds: Set<string>;
   onClose: () => void;
   onConfirm: (selected: BrowserProfile[]) => void;
+  localBuild: boolean;
 }) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
@@ -521,7 +524,7 @@ function EnrolPickerDialog({
       .filter((profile) => profile.name.toLowerCase().includes(needle))
       .map((profile) => ({
         profile,
-        check: preflight(profile, syncPasswordSet),
+        check: preflight(profile, syncPasswordSet, localBuild),
         enrolled: enrolledIds.has(profile.id),
       }))
       .sort((a, b) => {
@@ -530,7 +533,7 @@ function EnrolPickerDialog({
         }
         return a.profile.name.localeCompare(b.profile.name);
       });
-  }, [profiles, search, enrolledIds, syncPasswordSet]);
+  }, [profiles, search, enrolledIds, syncPasswordSet, localBuild]);
 
   const chosen = useMemo(
     () => profiles.filter((profile) => selected.has(profile.id)),
