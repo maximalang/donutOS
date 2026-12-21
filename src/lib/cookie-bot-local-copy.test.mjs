@@ -38,7 +38,7 @@ const locales = readdirSync(LOCALES)
     return [name.replace(/\.json$/, ""), flatten(json)];
   });
 
-test("every locale has both Cookie Bot local strings", () => {
+test("every locale has all Cookie Bot local strings", () => {
   assert.ok(
     locales.length >= 11,
     `expected 11+ locales, found ${locales.length}`,
@@ -47,6 +47,7 @@ test("every locale has both Cookie Bot local strings", () => {
     for (const key of [
       "cookieBot.empty.hintLocal",
       "cookieBot.enrol.descriptionLocal",
+      "cookieBot.localDescription",
     ]) {
       const value = keys.get(key);
       assert.equal(typeof value, "string", `${lang}: missing ${key}`);
@@ -61,6 +62,8 @@ test("the local and remote variants are distinct in every locale", () => {
     const emptyRemote = keys.get("cookieBot.empty.hint");
     const enrolLocal = keys.get("cookieBot.enrol.descriptionLocal");
     const enrolRemote = keys.get("cookieBot.enrol.description");
+    const headerLocal = keys.get("cookieBot.localDescription");
+    const headerRemote = keys.get("cookieBot.description");
     assert.notEqual(
       emptyLocal,
       emptyRemote,
@@ -70,6 +73,11 @@ test("the local and remote variants are distinct in every locale", () => {
       enrolLocal,
       enrolRemote,
       `${lang}: enrol variants collapsed`,
+    );
+    assert.notEqual(
+      headerLocal,
+      headerRemote,
+      `${lang}: header variants collapsed`,
     );
   }
 });
@@ -93,6 +101,7 @@ test("the local strings do not claim a remote host or a powered-off computer", (
     for (const key of [
       "cookieBot.empty.hintLocal",
       "cookieBot.enrol.descriptionLocal",
+      "cookieBot.localDescription",
     ]) {
       const value = keys.get(key);
       const hit = markers.find((marker) => marker.test(value));
@@ -134,12 +143,45 @@ test("the components select the local copy with an explicit localBuild flag", ()
   const page = read("cookie-bot-page.tsx");
   assert.match(
     page,
-    /cookieBot\.descriptionLocal/,
+    /cookieBot\.localDescription/,
     "page: local header not wired",
+  );
+  assert.doesNotMatch(
+    page,
+    /cookieBot\.descriptionLocal\b/,
+    "page: stale local key still referenced",
   );
   assert.match(
     page,
     /localBuild=\{localBuild\}/,
     "page: flag not passed to dialogs",
   );
+});
+
+test("every key the cookie bot components read exists in every locale", () => {
+  const read = (name) =>
+    readFileSync(path.join(HERE, "..", "components", name), "utf8");
+  const used = new Set();
+  for (const name of [
+    "cookie-bot-overview.tsx",
+    "cookie-bot-enrol-dialog.tsx",
+    "cookie-bot-page.tsx",
+  ]) {
+    for (const match of read(name).matchAll(/\bt\(\s*(["'])([^"']+)\1/g)) {
+      used.add(match[2]);
+    }
+  }
+  assert.ok(used.size > 10, `expected many keys, found ${used.size}`);
+  for (const [lang, keys] of locales) {
+    for (const key of used) {
+      // Pluralised keys are stored as _one/_other and resolved by i18next.
+      const present =
+        keys.has(key) || keys.has(`${key}_one`) || keys.has(`${key}_other`);
+      assert.equal(
+        present,
+        true,
+        `${lang}: component reads missing key ${key}`,
+      );
+    }
+  }
 });

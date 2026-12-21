@@ -411,7 +411,7 @@ export function CookieBotPage({
               <DialogDescription>
                 {t(
                   localBuild
-                    ? "cookieBot.descriptionLocal"
+                    ? "cookieBot.localDescription"
                     : "cookieBot.description",
                 )}
               </DialogDescription>
