@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -119,6 +127,91 @@ test("binds Windows extraction paths that PowerShell can actually read", () => {
     env.DONUT_XRAY_DESTINATION,
     "C:\\Users\\runner\\AppData\\Local\\Temp\\donut xray",
   );
+});
+
+test("does not hand a PowerShell 7 module path to the child", () => {
+  const previous = process.env.PSModulePath;
+  process.env.PSModulePath =
+    "C:\\Program Files\\PowerShell\\7\\Modules;C:\\Program Files\\WindowsPowerShell\\Modules";
+  try {
+    const { env } = windowsExtractionInvocation(
+      "C:\\tmp\\Xray-windows-64.zip",
+      "C:\\tmp\\xray",
+    );
+    // The inherited PS7 path would make 5.1 load Microsoft.PowerShell.Archive
+    // 1.2.x, whose Expand-Archive cannot run on .NET Framework 4.8. Check the
+    // upper case because Windows env keys keep the case they arrived with.
+    assert.equal(
+      Object.keys(env).some((key) => key.toUpperCase() === "PSMODULEPATH"),
+      false,
+    );
+  } finally {
+    if (previous === undefined) delete process.env.PSModulePath;
+    else process.env.PSModulePath = previous;
+  }
+});
+
+test("extracts with a PowerShell 7 module path poisoned in the parent environment", {
+  skip: process.platform !== "win32",
+}, () => {
+  const scratch = mkdtempSync(join(tmpdir(), "donut-xray-psmodule-"));
+  try {
+    const assets = join(scratch, "assets");
+    const fakePs7 = join(scratch, "ps7-modules");
+    const archive = join(scratch, "Xray-windows-64.zip");
+    const destination = join(scratch, "dest");
+    mkdirSync(assets, { recursive: true });
+    mkdirSync(join(fakePs7, "Microsoft.PowerShell.Archive"), {
+      recursive: true,
+    });
+    writeFileSync(join(assets, "xray.exe"), "xray");
+    writeFileSync(join(assets, "LICENSE"), "license");
+
+    const madeArchive = spawnSync(
+      "powershell",
+      [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        `Compress-Archive -LiteralPath '${join(assets, "xray.exe")}','${join(assets, "LICENSE")}' -DestinationPath '${archive}' -Force`,
+      ],
+      { encoding: "utf8" },
+    );
+    assert.equal(madeArchive.status, 0, madeArchive.stderr);
+
+    // Stands in for Microsoft.PowerShell.Archive 1.2.7: it fails on .NET
+    // Framework 4.8 and leaves the archive untouched.
+    writeFileSync(
+      join(
+        fakePs7,
+        "Microsoft.PowerShell.Archive",
+        "Microsoft.PowerShell.Archive.psm1",
+      ),
+      [
+        "function Expand-Archive {",
+        "  param([string]$LiteralPath, [string]$DestinationPath, [switch]$Force)",
+        '  Write-Error \'Cannot find an overload for "ExtractToDirectory" and the argument count: "3"\'',
+        "}",
+        "Export-ModuleMember -Function Expand-Archive",
+        "",
+      ].join("\n"),
+    );
+
+    const previous = process.env.PSModulePath;
+    process.env.PSModulePath = [fakePs7, previous].filter(Boolean).join(";");
+    try {
+      const { args, env } = windowsExtractionInvocation(archive, destination);
+      const result = spawnSync("powershell", args, { stdio: "inherit", env });
+      assert.equal(result.status, 0);
+      assert.ok(existsSync(join(destination, "xray.exe")));
+      assert.ok(existsSync(join(destination, "LICENSE")));
+    } finally {
+      if (previous === undefined) delete process.env.PSModulePath;
+      else process.env.PSModulePath = previous;
+    }
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
 });
 
 test("rejects an unsupported target before downloading", async () => {
