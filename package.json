@@ -22,7 +22,7 @@
     "test:api-examples": "node --test src/lib/api-examples.test.mjs",
     "test:backend-errors": "node --test src/lib/backend-errors.test.mjs",
     "test:i18n-parity": "node --test src/lib/i18n-parity.test.mjs",
-    "test:cookie-bot-local-copy": "node --test src/lib/cookie-bot-local-copy.test.mjs",
+    "test:cookie-bot-local-copy": "node --test src/lib/cookie-bot-local-copy.test.mjs src/lib/cookie-bot-activity-strip.test.mjs",
     "test:proxy-string": "node --test src/lib/proxy-string.test.mjs",
     "test:proxy-type": "node --test src/lib/proxy-type.test.mjs",
     "test:proxy-first-hop-claims": "node --test src/lib/proxy-first-hop-claims.test.mjs",

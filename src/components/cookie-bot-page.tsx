@@ -198,14 +198,18 @@ export function CookieBotPage({
     hasLoadedRuns.current = true;
     void loadRuns(first);
 
-    if (liveCount === 0) return;
+    if (
+      (!localBuild && liveCount === 0) ||
+      (localBuild && activeTab !== "activity")
+    )
+      return;
     const id = window.setInterval(() => {
       void loadRuns(false);
     }, LIVE_POLL_MS);
     return () => {
       window.clearInterval(id);
     };
-  }, [isOpen, unlocked, liveCount, loadRuns]);
+  }, [isOpen, unlocked, liveCount, localBuild, activeTab, loadRuns]);
 
   const enrolledIds = useMemo(
     () => new Set(Object.keys(schedulesByProfile)),
@@ -375,6 +379,7 @@ export function CookieBotPage({
           className="mt-4 min-h-0 flex-1 flex-col data-[state=active]:flex"
         >
           <CookieBotActivity
+            localBuild={localBuild}
             live={live}
             streamConnected={streamConnected}
             runs={runs}

@@ -220,6 +220,31 @@ test("local builds skip the remote preflight gates instead of refusing profiles"
     /preflight\(\s*profile,\s*syncPasswordSet\s*\)/,
     "page: a 2-arg preflight call remains",
   );
+  assert.ok(
+    page.includes("<CookieBotActivity") &&
+      page.includes("localBuild={localBuild}"),
+    "page: activity is not told whether the stream is intentionally absent",
+  );
+  assert.match(
+    page,
+    /localBuild && activeTab !== "activity"/,
+    "page: local runs are not polled while Activity is open",
+  );
+  assert.match(
+    page,
+    /!localBuild && liveCount === 0/,
+    "page: local activity polling must not depend on remote-session events",
+  );
+
+  const activity = read("cookie-bot-activity.tsx");
+  assert.ok(
+    activity.includes("activityBanner({"),
+    "activity: local build state is not used to select the banner",
+  );
+  assert.match(
+    activity,
+    /run\.status === "pending" \|\| run\.status === "running"/,
+  );
 });
 
 test("every key the cookie bot components read exists in every locale", () => {
