@@ -92,6 +92,26 @@ test("CI environments keep the cargo target dir machine-neutral", () => {
   );
 });
 
+test("CI never gates on free space, even below the host threshold", () => {
+  const calls = [];
+  const status = runCargoGuard({
+    args: ["--", "test", "--lib"],
+    platform: "win32",
+    env: { CI: "true" },
+    spawn(command) {
+      calls.push(command);
+      // 54 GiB is what windows-latest actually reports. If the guard ever
+      // stops honouring CI, this probes, blocks, and this test fails.
+      return command === "powershell.exe"
+        ? freeSpaceResult(54 * gib)
+        : { status: 0 };
+    },
+  });
+
+  assert.equal(status, 0);
+  assert.deepEqual(calls, ["cargo"], "CI must not probe or gate on free space");
+});
+
 test("an explicit CARGO_TARGET_DIR wins over the data-drive default", () => {
   const calls = [];
   const status = runCargoGuard({

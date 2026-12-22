@@ -9,7 +9,14 @@
 // port to accept connections.
 
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, renameSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+} from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -25,19 +32,40 @@ function rcloneAsset() {
   throw new Error(`Unsupported platform: ${platform}-${os.arch()}`);
 }
 
-// Mirrors src-tauri/download-xray.mjs: PowerShell owns zip extraction on
-// Windows, `unzip` everywhere else. Both are present on every runner these
-// harnesses target.
-function extractZip(archive, destinationDir) {
+// Find the binary anywhere in an extracted tree: rclone's zips keep a
+// per-platform top-level directory, and the layout is not worth pinning.
+export function findFile(root, fileName) {
+  const stack = [root];
+  while (stack.length > 0) {
+    const dir = stack.pop();
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) stack.push(full);
+      else if (entry.name === fileName) return full;
+    }
+  }
+  return null;
+}
+
+// Extract into a directory the caller owns and knows is empty. The cache
+// can hold a previous partial extraction, and ExtractToDirectory refuses to
+// overwrite files; a fresh tree sidesteps both. Going through ZipFile rather
+// than Expand-Archive also avoids the cmdlet's three-argument
+// ExtractToDirectory call, which Windows PowerShell 7 runners fail to bind.
+export function extractZip(
+  archive,
+  destinationDir,
+  { spawn = spawnSync, platform = os.platform() } = {},
+) {
   const result =
-    os.platform() === "win32"
-      ? spawnSync(
+    platform === "win32"
+      ? spawn(
           "powershell",
           [
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "Expand-Archive -LiteralPath $env:DONUT_RCLONE_ARCHIVE -DestinationPath $env:DONUT_RCLONE_DESTINATION -Force",
+            "Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory($env:DONUT_RCLONE_ARCHIVE, $env:DONUT_RCLONE_DESTINATION)",
           ],
           {
             stdio: "inherit",
@@ -48,11 +76,9 @@ function extractZip(archive, destinationDir) {
             },
           },
         )
-      : spawnSync(
-          "unzip",
-          ["-qq", "-j", "-o", archive, "*/rclone", "-d", destinationDir],
-          { stdio: "inherit" },
-        );
+      : spawn("unzip", ["-qq", archive, "-d", destinationDir], {
+          stdio: "inherit",
+        });
   if (result.status !== 0) {
     throw new Error("Failed to extract the rclone archive");
   }
@@ -78,15 +104,27 @@ export async function ensureRclone(cacheDir, download, log) {
     `https://github.com/rclone/rclone/releases/download/${RCLONE_VERSION}/${asset}.zip`,
     archive,
   );
-  extractZip(archive, cacheDir);
 
-  if (isWindows) {
-    // Expand-Archive keeps the archive's own directory, so lift the binary out.
-    const nested = path.join(cacheDir, asset, binName);
-    if (existsSync(nested)) {
-      renameSync(nested, bin);
+  // Extract into a fresh staging directory and lift the binary out. The
+  // cache can hold a previous partial extraction, and ExtractToDirectory
+  // refuses to overwrite files; a fresh tree sidesteps both that and the
+  // PowerShell 7 Expand-Archive -Force overload bug.
+  const staging = path.join(
+    cacheDir,
+    `.rclone-extract-${process.pid}-${Date.now()}`,
+  );
+  mkdirSync(staging, { recursive: true });
+  try {
+    extractZip(archive, staging);
+    const stagedBin = findFile(staging, binName);
+    if (!stagedBin) {
+      throw new Error(`rclone archive did not contain ${binName}`);
     }
+    renameSync(stagedBin, bin);
+  } finally {
+    rmSync(staging, { recursive: true, force: true });
   }
+
   if (!existsSync(bin)) {
     throw new Error(`rclone archive did not contain ${binName}`);
   }
