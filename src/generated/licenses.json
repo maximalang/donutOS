@@ -32,10 +32,6 @@
     "license": "MIT"
   },
   {
-    "name": "@next/safe-image-optimization-win32-x64-msvc",
-    "license": "MIT"
-  },
-  {
     "name": "@radix-ui/number",
     "license": "MIT"
   },
