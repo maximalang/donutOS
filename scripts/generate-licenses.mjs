@@ -48,6 +48,7 @@ const HOST_ONLY_PNPM_NATIVE_PREFIXES = [
   "@img/sharp-",
   "@img/sharp-libvips-",
   "@next/swc-",
+  "@next/safe-image-optimization-",
 ];
 
 function validateLicenseExpression(expression) {
