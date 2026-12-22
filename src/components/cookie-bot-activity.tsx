@@ -56,6 +56,7 @@ import {
 } from "@/components/ui/tooltip";
 import { translateBackendError } from "@/lib/backend-errors";
 import { type CookieBotRun, cancelCookieBotRun } from "@/lib/cookie-bot";
+import { activityBanner } from "@/lib/cookie-bot-activity-strip";
 import { MOTION_EASE_OUT } from "@/lib/motion";
 import {
   type RemoteSessionState,
@@ -68,6 +69,7 @@ import type { BrowserProfile } from "@/types";
 export type RunFilter = "all" | "succeeded" | "partial" | "failed" | "skipped";
 
 interface CookieBotActivityProps {
+  localBuild: boolean;
   live: RemoteSessionState[];
   streamConnected: boolean;
   runs: CookieBotRun[];
@@ -80,6 +82,7 @@ interface CookieBotActivityProps {
 }
 
 export function CookieBotActivity({
+  localBuild,
   live,
   streamConnected,
   runs,
@@ -96,6 +99,9 @@ export function CookieBotActivity({
   const profileIndex = useMemo(() => indexProfiles(profiles), [profiles]);
   const runsBySession = useMemo(() => indexRunsBySession(runs), [runs]);
   const runsById = useMemo(() => indexRunsById(runs), [runs]);
+  const activeRunCount = runs.filter(
+    (run) => run.status === "pending" || run.status === "running",
+  ).length;
 
   const filtered = useMemo(() => {
     const needle = search.trim().toLowerCase();
@@ -113,8 +119,10 @@ export function CookieBotActivity({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <LiveSessions
+        localBuild={localBuild}
         live={live}
         streamConnected={streamConnected}
+        activeRunCount={activeRunCount}
         profileIndex={profileIndex}
         runsBySession={runsBySession}
         runsById={runsById}
@@ -400,15 +408,19 @@ function RunRow({
 /* -------------------------------------------------------------------------- */
 
 function LiveSessions({
+  localBuild,
   live,
   streamConnected,
+  activeRunCount,
   profileIndex,
   runsBySession,
   runsById,
   onChanged,
 }: {
+  localBuild: boolean;
   live: RemoteSessionState[];
   streamConnected: boolean;
+  activeRunCount: number;
   profileIndex: Map<string, BrowserProfile>;
   runsBySession: Map<string, CookieBotRun>;
   runsById: Map<string, CookieBotRun>;
@@ -416,26 +428,29 @@ function LiveSessions({
 }) {
   const { t } = useTranslation();
   const now = useSecondTicker(live.length > 0);
+  const banner = activityBanner({
+    localBuild,
+    liveCount: live.length,
+    streamConnected,
+    activeRunCount,
+  });
 
   if (live.length === 0) {
+    if (!banner.key) return null;
     return (
       <div className="flex shrink-0 items-center gap-2.5 rounded-xl bg-foreground/3 px-4 py-3">
-        <StatusDot tone={streamConnected ? "muted" : "warning"} />
-        <span className="text-sm text-muted-foreground">
-          {streamConnected
-            ? t("cookieBot.live.idle")
-            : t("cookieBot.live.streamOffline")}
-        </span>
+        <StatusDot
+          tone={banner.key === "cookieBot.live.idle" ? "muted" : "warning"}
+        />
+        <span className="text-sm text-muted-foreground">{t(banner.key)}</span>
       </div>
     );
   }
 
   return (
     <div className="flex shrink-0 flex-col gap-2">
-      {!streamConnected && (
-        <p className="px-1 text-xs text-warning-text">
-          {t("cookieBot.live.streamOfflineDetail")}
-        </p>
+      {banner.detailKey && (
+        <p className="px-1 text-xs text-warning-text">{t(banner.detailKey)}</p>
       )}
       {live.map((session) => (
         <LiveSessionRow
