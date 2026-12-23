@@ -210,7 +210,7 @@ fn allow_send(sends: &mut VecDeque<Instant>, now: Instant, per_hour: usize) -> b
 }
 
 /// The independently distributed product has no private feedback backend.
-fn require_feedback_delivery() -> Result<(), String> {
+pub(crate) fn require_feedback_delivery() -> Result<(), String> {
   if cfg!(feature = "free") {
     return Err(crate::backend_error("FEEDBACK_SEND_FAILED"));
   }

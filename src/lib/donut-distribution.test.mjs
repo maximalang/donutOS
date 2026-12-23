@@ -113,6 +113,31 @@ test("the native shared delivery gate runs before payload, session and network; 
     /pub async fn send_feedback\([^{]+\{\s*(?:\/\/[^\n]*\n\s*)?require_feedback_delivery\(\)\?;\s+let kind/,
   );
 });
+test("published MCP describes local diagnostics without third-party prompts and refuses feedback before upstream", () => {
+  const s = file("../../src-tauri/src/mcp_server.rs");
+  const tool = s.slice(
+    s.indexOf('name: "send_feedback".to_string()'),
+    s.indexOf('name: "get_diagnostics".to_string()'),
+  );
+  assert.match(tool, /Unavailable in this DonutOS distribution/);
+  const diag = s.slice(
+    s.indexOf('name: "get_diagnostics".to_string()'),
+    s.indexOf("async fn handle_initialize("),
+  );
+  assert.doesNotMatch(diag, /TRIAGE\.md|send_feedback|include_logs/);
+  const pre = s.slice(
+    s.indexOf("async fn handle_send_feedback("),
+    s.indexOf("async fn handle_upstream_feedback("),
+  );
+  assert(
+    pre.indexOf("require_feedback_delivery()") <
+      pre.indexOf("handle_upstream_feedback(caller"),
+  );
+  assert.doesNotMatch(
+    pre,
+    /log_excerpt\(|agent_send_allowed\(|arguments\.get\(/,
+  );
+});
 test("the manual-status and destination failure text exists in every shipped UI language", () => {
   for (const name of readdirSync(
     new URL("../i18n/locales/", import.meta.url),

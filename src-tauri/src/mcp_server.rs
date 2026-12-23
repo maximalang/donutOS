@@ -153,7 +153,7 @@ pub struct McpRequest {
 
 const PROTOCOL_VERSION: &str = "2025-11-25";
 
-const INITIALIZE_INSTRUCTIONS: &str = "DonutOS MCP server. Use tools/list to discover the browser tools. A person watches your work in Donut: call get_human_updates when you start and between steps, report_progress during longer jobs, ask_human when you are unsure, and request_human_help when a page needs a person. When a Donut tool fails in a way you cannot explain, or you need something it cannot do, tell the Donut team with send_feedback. A call refused with AGENT_PAUSED or PROFILE_HELD_BY_HUMAN means the person is in control; do not retry it until get_human_updates shows the pause or hold is gone.";
+const INITIALIZE_INSTRUCTIONS: &str = "DonutOS MCP server. Use tools/list to discover the browser tools. A person watches your work in Donut: call get_human_updates when you start and between steps, report_progress during longer jobs, ask_human when you are unsure, and request_human_help when a page needs a person. Explain tool failures to the person. Read local diagnostics only at their explicit request. Do not send reports automatically; send_feedback is disabled in independently distributed DonutOS builds. A call refused with AGENT_PAUSED or PROFILE_HELD_BY_HUMAN means the person is in control; do not retry it until get_human_updates shows the pause or hold is gone.";
 
 const PLAN_WITHOUT_AUTOMATION: &str = " This account's plan does not include browser automation: tools that launch, drive or read a browser are refused with PLAN_REQUIRED. Managing profiles, groups, proxies, VPNs and extensions works.";
 
@@ -6988,7 +6988,11 @@ impl McpServer {
       },
       McpTool {
         name: "send_feedback".to_string(),
-        description: "Send feedback about DonutOS to the Donut team: a tool that failed or behaved unexpectedly, a capability you needed and did not find, a confusing result, or something that worked well. Say what you tried, what happened, and what you expected. Set include_logs to attach what get_diagnostics returns: facts about this install and the recent app and proxy worker logs, which help with bugs and never contain profile names, visited URLs or credentials. The feedback is anonymous: it carries nothing about the person's account. The person at this computer sees what you sent. Returns {sent: true, feedback_id}.".to_string(),
+        description: if cfg!(feature = "free") {
+          "Unavailable in this DonutOS distribution. No report or diagnostics will be collected or sent. The person may open their project's public Issues from Help."
+        } else {
+          "Send the report to the upstream publisher only after the person explicitly approves its contents and destination. Do not include diagnostics unless explicitly approved."
+        }.to_string(),
         input_schema: serde_json::json!({
           "type": "object",
           "properties": {
@@ -7005,7 +7009,7 @@ impl McpServer {
       },
       McpTool {
         name: "get_diagnostics".to_string(),
-        description: "Read what a bug report would attach, to find out why DonutOS misbehaves: facts about this install (version, OS, install kind, sync, installed Wayfern versions, running browsers and proxy workers, one line per profile) and the newest app and proxy worker log lines. Profiles, proxies, VPNs and groups appear as aliases such as profile-3, the same in the facts and the logs; names, emails, account details, IP addresses, web addresses and secrets are removed. Use it when the person reports a problem: follow the triage playbook at https://raw.githubusercontent.com/donutbrowser/donutbrowser/main/docs/TRIAGE.md, then report with send_feedback (include_logs: true). Returns {diagnostics}.".to_string(),
+        description: "Only on the person's explicit request, return a local, redacted diagnostic excerpt about the installation and recent app logs. This read does not send a report. Confirm before sharing its contents with anyone. Returns {diagnostics}.".to_string(),
         input_schema: serde_json::json!({
           "type": "object",
           "properties": {
@@ -12871,6 +12875,23 @@ impl McpServer {
     caller: McpCaller<'_>,
     arguments: &serde_json::Value,
   ) -> Result<serde_json::Value, McpError> {
+    // Refuse the unsupported route before reading arguments, spending a quota slot,
+    // resolving a caller/account, collecting logs or accessing the network.
+    if crate::feedback::require_feedback_delivery().is_err() {
+      return Err(McpError {
+        code: -32000,
+        message: "This DonutOS distribution does not deliver feedback. No report was collected or sent.".to_string(),
+        data: Some(serde_json::json!({ "code": "FEEDBACK_DISABLED_FOR_DISTRIBUTION" })),
+      });
+    }
+    self.handle_upstream_feedback(caller, arguments).await
+  }
+
+  async fn handle_upstream_feedback(
+    &self,
+    caller: McpCaller<'_>,
+    arguments: &serde_json::Value,
+  ) -> Result<serde_json::Value, McpError> {
     use crate::feedback::{FeedbackKind, FeedbackSource, MAX_MESSAGE_CHARS};
 
     let message = arguments
@@ -17194,6 +17215,26 @@ mod tests {
       .unwrap();
   }
 
+  #[cfg(feature = "free")]
+  #[tokio::test]
+  async fn published_donut_feedback_call_fails_before_logging_or_quota() {
+    let server = McpServer::new();
+    server.mark_engine_ready_for_tests();
+    let init = serde_json::json!({
+      "jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","clientInfo":{"name":"offline test","version":"1"}}
+    }).to_string();
+    let McpOutcome::Body {new_session_id:Some(session), ..} = server.handle_message(None,init.as_bytes()).await else { panic!("no session"); };
+    // Empty and valid-looking inputs with include_logs get the same distribution refusal,
+    // never a validation, logs, network or rate-limit outcome even when repeatedly called.
+    for id in 2..18 {
+      let arguments = if id % 2 == 0 { serde_json::json!({"message":"synthetic","include_logs":true}) } else { serde_json::json!({}) };
+      let request = serde_json::json!({"jsonrpc":"2.0","id":id,"method":"tools/call","params":{"name":"send_feedback","arguments":arguments}}).to_string();
+      let McpOutcome::Body {body,..} = server.handle_message(Some(&session),request.as_bytes()).await else { panic!("no answer"); };
+      assert_eq!(body["error"]["data"]["code"], "FEEDBACK_DISABLED_FOR_DISTRIBUTION");
+    }
+  }
+
+  #[cfg(not(feature = "free"))]
   #[tokio::test]
   async fn send_feedback_checks_its_arguments_and_shows_the_person_what_was_sent() {
     let server = McpServer::new();
