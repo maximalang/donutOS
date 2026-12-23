@@ -1,3 +1,6 @@
+#[cfg(feature = "free")]
+mod portable_credential;
+
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
 use std::fs::{self, create_dir_all};
@@ -894,25 +897,12 @@ impl SettingsManager {
         return Ok(Some(pinned));
       }
       if let Some(token_file) = Self::free_portable_token_path() {
-        if let Ok(existing) = std::fs::read_to_string(&token_file) {
-          let existing = existing.trim();
-          if !existing.is_empty() {
-            return Ok(Some(existing.to_string()));
-          }
-        }
-        // Self-provision a stable token so API/MCP work out of the box.
-        let generated = format!(
-          "{}{}",
-          uuid::Uuid::new_v4().simple(),
-          uuid::Uuid::new_v4().simple()
-        );
-        let _ = std::fs::create_dir_all(token_file.parent().unwrap_or(std::path::Path::new(".")));
-        if std::fs::write(&token_file, &generated).is_ok() {
-          log::info!(
-            "Automation token self-provisioned path={}",
-            token_file.display()
-          );
-          return Ok(Some(generated));
+        let issued = portable_credential::load_or_create(&token_file, || {
+          format!("{}{}", uuid::Uuid::new_v4().simple(), uuid::Uuid::new_v4().simple())
+        });
+        match issued {
+          Ok(token) => return Ok(Some(token)),
+          Err(err) => log::debug!("Portable automation credential unavailable: {:?}", err.kind()),
         }
       }
     }
