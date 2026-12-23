@@ -3410,6 +3410,11 @@
     "noOtherTargets": "Nenhum outro perfil Wayfern selecionado"
   },
   "about": {
+    "supportNoUpload": "Nenhum relatório, endereço de e-mail ou log será enviado. Você decide o que compartilhar nas questões públicas do projeto.",
+    "openIssues": "Abrir questões do projeto",
+    "manualReleases": "Consulte as versões do DonutOS manualmente. Esta compilação não verifica se há atualizações.",
+    "browseReleases": "Ver versões do DonutOS",
+    "supportUnavailable": "Não foi possível abrir a página de suporte desta compilação.",
     "website": "Site",
     "licenses": "Licenças",
     "searchLicenses": "Pesquisar licenças…",
@@ -4729,7 +4734,7 @@
       "description": "Copie um prompt para um agente de IA conectado ao Donut Browser. O agente lê os logs, procura uma solução e envia este relatório depois que você concordar.",
       "copy": "Copiar prompt",
       "copied": "Prompt copiado. Cole-o no seu agente.",
-      "prompt": "Use as ferramentas MCP do Donut Browser para descobrir por que o Donut Browser não funciona como eu espero. Siga o guia de triagem em {{url}}: pergunte o que deu errado, chame get_diagnostics, procure uma versão mais nova e problemas conhecidos e me ajude a resolver o problema. Mostre o relatório antes de enviá-lo com send_feedback.",
+      "prompt": "Ajude a diagnosticar o problema. Pergunte o que aconteceu e explique as evidências. Não envie relatórios ou dados de diagnóstico sem minha autorização expressa.",
       "problem": "O que eu vi: {{message}}"
     },
     "email": {

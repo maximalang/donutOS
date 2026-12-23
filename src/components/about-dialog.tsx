@@ -49,15 +49,18 @@ import { StepTransition } from "@/components/ui/step-transition";
 import licenses from "@/generated/licenses.json";
 import xraySource from "@/generated/xray-source.json";
 import type { AppUpdateState } from "@/hooks/use-app-update-notifications";
+import {
+  aboutDestinations,
+  type Distribution,
+  releaseNotes,
+  resolveDistribution,
+} from "@/lib/donut-distribution";
 import { MOTION_EASE_OUT } from "@/lib/motion";
 import { showErrorToast } from "@/lib/toast-utils";
 import { playUiSound } from "@/lib/ui-sounds";
 import { cn } from "@/lib/utils";
 import { Logo } from "./icons/logo";
 
-const WEBSITE_URL = "https://donutbrowser.com";
-const REPOSITORY_URL = "https://github.com/donutbrowser/donutbrowser";
-const RELEASES_URL = `${REPOSITORY_URL}/releases`;
 /** A check older than this runs again when About opens. */
 const CHECK_TTL_MS = 10 * 60 * 1000;
 /** Three clicks on the logo, each this soon after the last, open the lab. */
@@ -74,26 +77,27 @@ interface SystemInfo {
 type BuildChannel = "stable" | "nightly" | "development";
 
 /** The channel, the version people read, and its release notes, from the build's version. */
-function describeBuild(version: string) {
+function describeBuild(version: string, distribution: Distribution) {
+  const notesUrl = releaseNotes(distribution, version);
   if (version.startsWith("dev-")) {
     return {
       channel: "development" as BuildChannel,
       label: version.slice(4),
-      notesUrl: RELEASES_URL,
+      notesUrl,
     };
   }
   if (version.startsWith("nightly-")) {
     return {
       channel: "nightly" as BuildChannel,
       label: version.slice(8),
-      notesUrl: RELEASES_URL,
+      notesUrl,
     };
   }
   const label = version.replace(/^v/, "");
   return {
     channel: "stable" as BuildChannel,
     label,
-    notesUrl: `${RELEASES_URL}/tag/v${label}`,
+    notesUrl,
   };
 }
 
@@ -119,6 +123,7 @@ export function AboutDialog({
   const { t, i18n } = useTranslation();
   const reducedMotion = useReducedMotion();
   const [systemInfo, setSystemInfo] = useState<SystemInfo | null>(null);
+  const [distribution, setDistribution] = useState<Distribution>("unknown");
   const [wayfernVersions, setWayfernVersions] = useState<string[] | null>(null);
   const [view, setView] = useState<AboutView>("about");
   const [licenseQuery, setLicenseQuery] = useState("");
@@ -141,13 +146,22 @@ export function AboutDialog({
   const helpId = useId();
 
   const build = useMemo(
-    () => (systemInfo ? describeBuild(systemInfo.app_version) : null),
-    [systemInfo],
+    () =>
+      systemInfo ? describeBuild(systemInfo.app_version, distribution) : null,
+    [systemInfo, distribution],
   );
+  const links = aboutDestinations(distribution);
+  const notesUrl = build?.notesUrl;
   const { checkForAppUpdatesManual } = update;
 
   useEffect(() => {
     if (!isOpen) return;
+    let mounted = true;
+    void resolveDistribution(() => invoke<boolean>("is_free_build")).then(
+      (kind) => {
+        if (mounted) setDistribution(kind);
+      },
+    );
     invoke<SystemInfo>("get_system_info")
       .then(setSystemInfo)
       .catch(() => {
@@ -160,6 +174,9 @@ export function AboutDialog({
       .catch(() => {
         setWayfernVersions([]);
       });
+    return () => {
+      mounted = false;
+    };
   }, [isOpen]);
 
   const runCheck = useCallback(async () => {
@@ -178,7 +195,13 @@ export function AboutDialog({
   const channel = build?.channel;
   const knownUpdate = update.updateInfo !== null;
   useEffect(() => {
-    if (!isOpen || !channel || channel === "development" || knownUpdate) {
+    if (
+      !isOpen ||
+      distribution !== "upstream" ||
+      !channel ||
+      channel === "development" ||
+      knownUpdate
+    ) {
       return;
     }
     if (check === "checking") return;
@@ -189,7 +212,7 @@ export function AboutDialog({
       return;
     }
     void runCheck();
-  }, [isOpen, channel, knownUpdate, check, runCheck]);
+  }, [isOpen, distribution, channel, knownUpdate, check, runCheck]);
 
   useEffect(() => () => window.clearTimeout(copiedTimerRef.current), []);
 
@@ -380,18 +403,23 @@ export function AboutDialog({
                   >
                     {meta}
                   </p>
-                  {build && (
+                  {notesUrl && (
                     <LinkButton
                       className="mt-1.5"
-                      onClick={() => void openUrl(build.notesUrl)}
+                      onClick={() => void openUrl(notesUrl)}
                     >
-                      {t("about.whatsNew")}
+                      {t(
+                        distribution === "donutos"
+                          ? "about.browseReleases"
+                          : "about.whatsNew",
+                      )}
                     </LinkButton>
                   )}
                 </div>
               </header>
 
               <UpdateStatus
+                distribution={distribution}
                 channel={build?.channel ?? null}
                 check={check}
                 update={update}
@@ -483,22 +511,26 @@ export function AboutDialog({
                     >
                       {t("about.licenses")}
                     </HelpItem>
-                    <HelpItem
-                      icon={LuGlobe}
-                      external
-                      onClick={() => void openUrl(WEBSITE_URL)}
-                    >
-                      {t("about.website")}
-                    </HelpItem>
+                    {links && (
+                      <HelpItem
+                        icon={LuGlobe}
+                        external
+                        onClick={() => void openUrl(links.website)}
+                      >
+                        {t("about.website")}
+                      </HelpItem>
+                    )}
                   </ul>
                 </nav>
               </div>
 
               <footer className="flex items-center justify-end border-t border-border pt-3 text-[11px] text-muted-foreground">
-                <LinkButton onClick={() => void openUrl(REPOSITORY_URL)}>
-                  <LuGithub aria-hidden="true" className="size-3.5" />
-                  {t("about.sourceCode")}
-                </LinkButton>
+                {links && (
+                  <LinkButton onClick={() => void openUrl(links.repository)}>
+                    <LuGithub aria-hidden="true" className="size-3.5" />
+                    {t("about.sourceCode")}
+                  </LinkButton>
+                )}
               </footer>
             </div>
           ) : (
@@ -705,11 +737,13 @@ function HelpItem({
 }
 
 function UpdateStatus({
+  distribution,
   channel,
   check,
   update,
   onCheck,
 }: {
+  distribution: Distribution;
   channel: BuildChannel | null;
   check: CheckState;
   update: AppUpdateState;
@@ -738,6 +772,30 @@ function UpdateStatus({
     state = "loading";
     icon = spinner;
     text = t("about.update.checking");
+  } else if (distribution === "donutos") {
+    // The local native check skips vendor servers. That is not evidence this build is current.
+    state = "manual";
+    icon = (
+      <LuInfo aria-hidden="true" className="size-4 text-muted-foreground" />
+    );
+    text = t("about.manualReleases");
+    const releases = aboutDestinations(distribution)?.releases;
+    action = releases ? (
+      <Button
+        type="button"
+        size="sm"
+        variant="subtle"
+        onClick={() => void openUrl(releases)}
+      >
+        {t("about.browseReleases")}
+      </Button>
+    ) : null;
+  } else if (distribution === "unknown") {
+    state = "unknown";
+    icon = (
+      <LuInfo aria-hidden="true" className="size-4 text-muted-foreground" />
+    );
+    text = t("about.update.failed");
   } else if (channel === "development") {
     state = "development";
     icon = (

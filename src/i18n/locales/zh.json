@@ -3389,6 +3389,11 @@
     "noOtherTargets": "未选择其他 Wayfern 配置文件"
   },
   "about": {
+    "supportNoUpload": "不会发送报告、电子邮件地址或日志。您可以打开项目的公开议题，自行决定分享哪些信息。",
+    "openIssues": "打开项目议题",
+    "manualReleases": "请手动查看 DonutOS 发布记录。此版本不会检查是否有更新。",
+    "browseReleases": "查看 DonutOS 发布记录",
+    "supportUnavailable": "无法打开此版本的支持页面。",
     "website": "官网",
     "licenses": "许可证",
     "searchLicenses": "搜索许可证…",
@@ -4676,7 +4681,7 @@
       "description": "复制一段提示词，交给已连接 Donut Browser 的 AI 代理。代理会读取日志、寻找解决办法，并在你同意后发送这份报告。",
       "copy": "复制提示词",
       "copied": "提示词已复制。请粘贴到你的代理中。",
-      "prompt": "请使用 Donut Browser 的 MCP 工具，查明 Donut Browser 为什么没有按我预期的方式工作。按照 {{url}} 上的排查手册操作：问我出了什么问题，调用 get_diagnostics，检查是否有新版本和已知问题，并帮我解决问题。用 send_feedback 发送报告之前，先给我看。",
+      "prompt": "帮助我诊断问题。先询问发生了什么，再解释依据。未经我明确同意，不要发送报告或诊断数据。",
       "problem": "我看到的情况：{{message}}"
     },
     "email": {

@@ -3389,6 +3389,11 @@
     "noOtherTargets": "Başka Wayfern profili seçilmedi"
   },
   "about": {
+    "supportNoUpload": "Rapor, e-posta adresi veya günlük gönderilmez. Projenin herkese açık sorunlarında ne paylaşacağınıza siz karar verirsiniz.",
+    "openIssues": "Projenin sorun listesini aç",
+    "manualReleases": "DonutOS sürümlerini elle kontrol edin. Bu derleme güncellemeleri denetlemez.",
+    "browseReleases": "DonutOS sürümlerini görüntüle",
+    "supportUnavailable": "Bu derlemenin destek sayfası açılamadı.",
     "website": "Web sitesi",
     "licenses": "Lisanslar",
     "searchLicenses": "Lisanslarda ara…",
@@ -4676,7 +4681,7 @@
       "description": "Donut Browser'a bağlı bir yapay zekâ ajanı için bir istem kopyalayın. Ajan günlükleri okur, bir çözüm arar ve siz onayladıktan sonra bu raporu gönderir.",
       "copy": "İstemi kopyala",
       "copied": "İstem kopyalandı. Ajanınıza yapıştırın.",
-      "prompt": "Donut Browser'ın neden beklediğim gibi çalışmadığını bulmak için Donut Browser MCP araçlarını kullan. {{url}} adresindeki sorun giderme kılavuzunu izle: bana neyin yanlış gittiğini sor, get_diagnostics çağır, daha yeni bir sürüm ve bilinen sorunlar ara ve sorunu çözmeme yardım et. Raporu send_feedback ile göndermeden önce bana göster.",
+      "prompt": "Sorunun nedenini bulmama yardım et. Ne olduğunu sor ve bulguları açıkla. Açık onayım olmadan rapor veya tanılama verisi gönderme.",
       "problem": "Gördüğüm: {{message}}"
     },
     "email": {

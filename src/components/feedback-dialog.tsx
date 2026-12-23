@@ -2,6 +2,7 @@
 
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
 import { invoke } from "@tauri-apps/api/core";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -21,6 +22,7 @@ import {
 import { LoadingButton } from "@/components/loading-button";
 import { AnimatedDisclosureChevron } from "@/components/ui/animated-disclosure";
 import { AnimatedSwitch } from "@/components/ui/animated-switch";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -36,10 +38,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { useMotionAllowed } from "@/hooks/use-motion-allowed";
 import type { FeedbackKind } from "@/lib/agent-console";
 import { translateBackendError } from "@/lib/backend-errors";
+import {
+  type Distribution,
+  openOwnIssues,
+  resolveDistribution,
+} from "@/lib/donut-distribution";
 import { formatBytes } from "@/lib/format-bytes";
 import { MOTION_SPRING_POSITION } from "@/lib/motion";
 import { isMacOS } from "@/lib/platform";
-import { showSuccessToast } from "@/lib/toast-utils";
+import { showErrorToast, showSuccessToast } from "@/lib/toast-utils";
 import { cn } from "@/lib/utils";
 import { RippleButton } from "./ui/ripple";
 
@@ -47,9 +54,6 @@ import { RippleButton } from "./ui/ripple";
 const MAX_MESSAGE_CHARS = 5000;
 /** The counter shows once the message gets this close to the limit. */
 const COUNTER_FROM = MAX_MESSAGE_CHARS - 500;
-/** The playbook a connected agent follows; `get_diagnostics` names it too. */
-const TRIAGE_PLAYBOOK_URL =
-  "https://raw.githubusercontent.com/donutbrowser/donutbrowser/main/docs/TRIAGE.md";
 
 const KINDS: {
   id: FeedbackKind;
@@ -78,13 +82,67 @@ interface FeedbackDialogProps {
   accountEmail: string | null;
 }
 
+/** Gate the dialog itself: About, navigation, shortcuts and the command palette all mount it.
+ * The fork never mounts the private upstream form, even when triggered programmatically. */
+export function FeedbackDialog(props: FeedbackDialogProps) {
+  const { t } = useTranslation();
+  const [distribution, setDistribution] = useState<Distribution | null>(null);
+  useEffect(() => {
+    if (!props.isOpen) return;
+    let mounted = true;
+    void resolveDistribution(() => invoke<boolean>("is_free_build")).then(
+      (kind) => {
+        if (mounted) setDistribution(kind);
+      },
+    );
+    return () => {
+      mounted = false;
+    };
+  }, [props.isOpen]);
+  if (distribution === "upstream") return <UpstreamFeedbackDialog {...props} />;
+  if (!props.isOpen) return null;
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) props.onClose();
+      }}
+    >
+      <DialogContent data-dialog="owned-support">
+        <DialogHeader>
+          <DialogTitle>{t("about.help.reportBug")}</DialogTitle>
+          <DialogDescription>
+            {distribution === "donutos"
+              ? t("about.supportNoUpload")
+              : distribution === "unknown"
+                ? t("about.supportUnavailable")
+                : null}
+          </DialogDescription>
+        </DialogHeader>
+        {distribution === "donutos" && (
+          <Button
+            type="button"
+            onClick={() => {
+              void openOwnIssues((url) => openUrl(url)).catch(() =>
+                showErrorToast(t("about.supportUnavailable")),
+              );
+            }}
+          >
+            {t("about.openIssues")}
+          </Button>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 /**
  * Feedback to the Donut team. A draft survives closing the dialog and is only
  * cleared once it has been sent. Logs are on by default for a bug, the one
  * kind where they nearly always matter, and the person can read exactly what
  * would be attached before sending.
  */
-export function FeedbackDialog({
+function UpstreamFeedbackDialog({
   isOpen,
   onClose,
   accountEmail,
@@ -151,7 +209,7 @@ export function FeedbackDialog({
   const copyTriagePrompt = useCallback(async () => {
     const problem = message.trim();
     const prompt = [
-      t("feedback.triage.prompt", { url: TRIAGE_PLAYBOOK_URL }),
+      t("feedback.triage.prompt"),
       problem && t("feedback.triage.problem", { message: problem }),
     ]
       .filter(Boolean)

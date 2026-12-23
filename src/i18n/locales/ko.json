@@ -3389,6 +3389,11 @@
     "noOtherTargets": "선택된 다른 Wayfern 프로필이 없습니다"
   },
   "about": {
+    "supportNoUpload": "보고서, 이메일 주소, 로그를 전송하지 않습니다. 프로젝트의 공개 이슈에서 공유할 내용을 직접 선택할 수 있습니다.",
+    "openIssues": "프로젝트 이슈 열기",
+    "manualReleases": "DonutOS 릴리스를 직접 확인하세요. 이 빌드는 업데이트를 확인하지 않습니다.",
+    "browseReleases": "DonutOS 릴리스 보기",
+    "supportUnavailable": "이 빌드의 지원 페이지를 열 수 없습니다.",
     "website": "웹사이트",
     "licenses": "라이선스",
     "searchLicenses": "라이선스 검색…",
@@ -4676,7 +4681,7 @@
       "description": "Donut Browser에 연결된 AI 에이전트용 프롬프트를 복사합니다. 에이전트가 로그를 읽고 해결책을 찾은 뒤, 동의하면 이 보고서를 보냅니다.",
       "copy": "프롬프트 복사",
       "copied": "프롬프트를 복사했습니다. 에이전트에 붙여 넣으세요.",
-      "prompt": "Donut Browser MCP 도구를 사용해 Donut Browser가 예상대로 동작하지 않는 이유를 찾아 주세요. {{url}}의 분류 가이드를 따르세요. 무엇이 잘못됐는지 저에게 묻고, get_diagnostics를 호출하고, 새 버전과 알려진 문제를 확인한 뒤 문제 해결을 도와주세요. send_feedback으로 보내기 전에 보고서를 저에게 보여 주세요.",
+      "prompt": "문제 진단을 도와주세요. 무슨 일이 있었는지 물어보고 근거를 설명해 주세요. 명시적인 동의 없이 보고서나 진단 데이터를 전송하지 마세요.",
       "problem": "제가 본 내용: {{message}}"
     },
     "email": {

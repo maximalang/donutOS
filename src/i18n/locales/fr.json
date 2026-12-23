@@ -3410,6 +3410,11 @@
     "noOtherTargets": "Aucun autre profil Wayfern sélectionné"
   },
   "about": {
+    "supportNoUpload": "Aucun rapport, journal ni adresse e-mail ne sera envoyé. Vous choisissez quoi partager dans les tickets publics du projet.",
+    "openIssues": "Ouvrir les tickets du projet",
+    "manualReleases": "Consultez les versions de DonutOS manuellement. Cette version ne vérifie pas la disponibilité des mises à jour.",
+    "browseReleases": "Voir les versions de DonutOS",
+    "supportUnavailable": "Impossible d’ouvrir l’assistance de cette version.",
     "website": "Site web",
     "licenses": "Licences",
     "searchLicenses": "Rechercher des licences…",
@@ -4729,7 +4734,7 @@
       "description": "Copiez un prompt pour un agent IA connecté à Donut Browser. L'agent lit les journaux, cherche une solution et envoie ce rapport après votre accord.",
       "copy": "Copier le prompt",
       "copied": "Prompt copié. Collez-le dans votre agent.",
-      "prompt": "Utilise les outils MCP de Donut Browser pour trouver pourquoi Donut Browser ne fonctionne pas comme prévu. Suis le guide de diagnostic à l'adresse {{url}} : demande-moi ce qui ne va pas, appelle get_diagnostics, cherche une version plus récente et les problèmes connus, et aide-moi à corriger le problème. Montre-moi le rapport avant de l'envoyer avec send_feedback.",
+      "prompt": "Aide-moi à diagnostiquer le problème. Demande ce qui s’est passé et explique les éléments disponibles. N’envoie aucun rapport ni donnée de diagnostic sans mon accord explicite.",
       "problem": "Ce que j'ai vu : {{message}}"
     },
     "email": {

@@ -209,10 +209,20 @@ fn allow_send(sends: &mut VecDeque<Instant>, now: Instant, per_hour: usize) -> b
   true
 }
 
+/// The independently distributed product has no private feedback backend.
+fn require_feedback_delivery() -> Result<(), String> {
+  if cfg!(feature = "free") {
+    return Err(crate::backend_error("FEEDBACK_SEND_FAILED"));
+  }
+  Ok(())
+}
+
 /// Send feedback to the cloud. A signed-in person's access token goes with it;
 /// when the session cannot be used, the feedback is sent without one rather
 /// than lost. An agent's feedback never carries the token.
 pub async fn send(feedback: Feedback) -> Result<FeedbackReceipt, String> {
+  // Common boundary for both UI and agent callers. No logging, session or HTTP work before this.
+  require_feedback_delivery()?;
   let body = serde_json::to_vec(&Payload::of(&feedback))
     .map_err(|e| crate::backend_error_with_detail("INTERNAL_ERROR", e))?;
   let logs_bytes = feedback.logs.as_ref().map_or(0, String::len);
@@ -343,6 +353,8 @@ pub async fn send_feedback(
   email: Option<String>,
   locale: Option<String>,
 ) -> Result<FeedbackReceipt, String> {
+  // Decline before the UI command can read an optional diagnostic excerpt.
+  require_feedback_delivery()?;
   let kind = FeedbackKind::parse(&kind).ok_or_else(|| crate::backend_error("FEEDBACK_INVALID"))?;
   let message = validate_message(&message)?;
   let email = validate_email(email.as_deref())?;
