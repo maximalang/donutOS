@@ -12880,7 +12880,9 @@ impl McpServer {
     if crate::feedback::require_feedback_delivery().is_err() {
       return Err(McpError {
         code: -32000,
-        message: "This DonutOS distribution does not deliver feedback. No report was collected or sent.".to_string(),
+        message:
+          "This DonutOS distribution does not deliver feedback. No report was collected or sent."
+            .to_string(),
         data: Some(serde_json::json!({ "code": "FEEDBACK_DISABLED_FOR_DISTRIBUTION" })),
       });
     }
@@ -17223,14 +17225,32 @@ mod tests {
     let init = serde_json::json!({
       "jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","clientInfo":{"name":"offline test","version":"1"}}
     }).to_string();
-    let McpOutcome::Body {new_session_id:Some(session), ..} = server.handle_message(None,init.as_bytes()).await else { panic!("no session"); };
+    let McpOutcome::Body {
+      new_session_id: Some(session),
+      ..
+    } = server.handle_message(None, init.as_bytes()).await
+    else {
+      panic!("no session");
+    };
     // Empty and valid-looking inputs with include_logs get the same distribution refusal,
     // never a validation, logs, network or rate-limit outcome even when repeatedly called.
     for id in 2..18 {
-      let arguments = if id % 2 == 0 { serde_json::json!({"message":"synthetic","include_logs":true}) } else { serde_json::json!({}) };
+      let arguments = if id % 2 == 0 {
+        serde_json::json!({"message":"synthetic","include_logs":true})
+      } else {
+        serde_json::json!({})
+      };
       let request = serde_json::json!({"jsonrpc":"2.0","id":id,"method":"tools/call","params":{"name":"send_feedback","arguments":arguments}}).to_string();
-      let McpOutcome::Body {body,..} = server.handle_message(Some(&session),request.as_bytes()).await else { panic!("no answer"); };
-      assert_eq!(body["error"]["data"]["code"], "FEEDBACK_DISABLED_FOR_DISTRIBUTION");
+      let McpOutcome::Body { body, .. } = server
+        .handle_message(Some(&session), request.as_bytes())
+        .await
+      else {
+        panic!("no answer");
+      };
+      assert_eq!(
+        body["error"]["data"]["code"],
+        "FEEDBACK_DISABLED_FOR_DISTRIBUTION"
+      );
     }
   }
 
