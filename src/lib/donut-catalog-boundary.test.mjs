@@ -37,8 +37,13 @@ test("installed inventory uses the existing disk check, never repair, registrati
     r.indexOf("pub fn get_downloaded_browser_versions("),
     r.indexOf("pub fn is_browser_downloaded(browser_str:"),
   );
-  assert.match(x, /registry.get_downloaded_versions/);
+  assert.match(x, /read_registered_snapshot\(&path, &browser_str\)/);
   assert.match(x, /browser\.is_version_downloaded/);
+  const about = source("../components/about-dialog.tsx");
+  assert.match(about, /engineInventoryUnknown/);
+  assert.match(about, /engineInventoryEmpty/);
+  assert.match(about, /engineInventoryLabels/);
+  assert.match(about, /executable version unverified/);
   assert.doesNotMatch(
     x,
     /registry\.is_browser_downloaded|remove_browser\(|\.save\(|\.launch\(|get_download_info/,

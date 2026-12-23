@@ -3389,6 +3389,9 @@
     "noOtherTargets": "未选择其他 Wayfern 配置文件"
   },
   "about": {
+    "engineInventoryUnknown": "无法验证已安装引擎的注册记录。",
+    "engineInventoryEmpty": "没有已确认的注册版本。",
+    "engineInventoryLabels": "注册标签：{{labels}}。文件存在，但文件自身的版本尚未验证。",
     "catalogueUnavailable": "此版本没有该引擎的已验证下载来源。已安装的版本会单独列出。",
     "supportNoUpload": "不会发送报告、电子邮件地址或日志。您可以打开项目的公开议题，自行决定分享哪些信息。",
     "openIssues": "打开项目议题",

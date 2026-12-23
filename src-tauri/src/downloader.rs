@@ -762,6 +762,7 @@ impl Downloader {
     browser_str: String,
     version: String,
   ) -> Result<String, Box<dyn std::error::Error + Send + Sync>> {
+    crate::browser_version_manager::BrowserVersionManager::require_remote_source(&browser_str)?;
     // Only check Wayfern terms if Wayfern is already downloaded
     let terms_manager = crate::wayfern_terms::WayfernTermsManager::instance();
     if terms_manager.is_wayfern_downloaded() && !terms_manager.is_terms_accepted() {
@@ -1288,6 +1289,18 @@ pub fn clear_download_state_for_browser(browser: &str) {
 
 #[tauri::command]
 pub async fn download_browser(
+  app_handle: tauri::AppHandle,
+  browser_str: String,
+  version: String,
+) -> Result<String, String> {
+  // A direct request for a download is not a request to operate an installed engine.
+  // Decline before the downloader singleton, local state, concurrent operations or HTTP.
+  crate::browser_version_manager::BrowserVersionManager::require_remote_source(&browser_str)
+    .map_err(|e| e.to_string())?;
+  download_browser_from_source(app_handle, browser_str, version).await
+}
+
+async fn download_browser_from_source(
   app_handle: tauri::AppHandle,
   browser_str: String,
   version: String,

@@ -124,7 +124,9 @@ export function AboutDialog({
   const reducedMotion = useReducedMotion();
   const [systemInfo, setSystemInfo] = useState<SystemInfo | null>(null);
   const [distribution, setDistribution] = useState<Distribution>("unknown");
-  const [wayfernVersions, setWayfernVersions] = useState<string[] | null>(null);
+  const [installed, setInstalled] = useState<
+    Record<"wayfern" | "chromium", string[] | null>
+  >({ wayfern: null, chromium: null });
   const [view, setView] = useState<AboutView>("about");
   const [licenseQuery, setLicenseQuery] = useState("");
   const [check, setCheck] = useState<CheckState>("idle");
@@ -167,13 +169,20 @@ export function AboutDialog({
       .catch(() => {
         setSystemInfo(null);
       });
-    invoke<string[]>("get_downloaded_browser_versions", {
-      browserStr: "wayfern",
-    })
-      .then(setWayfernVersions)
-      .catch(() => {
-        setWayfernVersions(null);
-      });
+    // These are registration identifiers corroborated by local file presence in our build,
+    // NOT embedded product versions or proof that an engine can be run.
+    setInstalled({ wayfern: null, chromium: null });
+    for (const family of ["wayfern", "chromium"] as const) {
+      void invoke<string[]>("get_downloaded_browser_versions", {
+        browserStr: family,
+      })
+        .then((labels) => {
+          if (mounted) setInstalled((p) => ({ ...p, [family]: labels }));
+        })
+        .catch(() => {
+          if (mounted) setInstalled((p) => ({ ...p, [family]: null }));
+        });
+    }
     return () => {
       mounted = false;
     };
@@ -222,11 +231,14 @@ export function AboutDialog({
       `DonutOS ${systemInfo.app_version}`,
       `Channel: ${build.channel}`,
       `System: ${systemInfo.os} ${systemInfo.arch}`,
-      `Wayfern: ${wayfernVersions === null ? "unknown" : wayfernVersions.length ? wayfernVersions.join(", ") : "none"}`,
+      ...(["wayfern", "chromium"] as const).map((family) => {
+        const labels = installed[family];
+        return `${family} registered labels (executable version unverified): ${labels === null ? "unknown" : labels.length ? labels.join(", ") : "none confirmed"}`;
+      }),
       `Portable: ${systemInfo.portable ? "yes" : "no"}`,
       `Language: ${i18n.language}`,
     ].join("\n");
-  }, [systemInfo, build, wayfernVersions, i18n.language]);
+  }, [systemInfo, build, installed, i18n.language]);
 
   const copyDetails = useCallback(async () => {
     try {
@@ -445,13 +457,25 @@ export function AboutDialog({
                     <DiagnosticRow label={t("about.diagnostics.system")}>
                       {systemInfo && `${systemInfo.os} ${systemInfo.arch}`}
                     </DiagnosticRow>
-                    <DiagnosticRow label="Wayfern">
-                      {wayfernVersions === null
-                        ? "—"
-                        : wayfernVersions.length > 0
-                          ? wayfernVersions.join(", ")
-                          : t("about.diagnostics.notInstalled")}
-                    </DiagnosticRow>
+                    {(["wayfern", "chromium"] as const).map((family) => {
+                      const labels = installed[family];
+                      return (
+                        <DiagnosticRow
+                          key={family}
+                          label={family === "wayfern" ? "Wayfern" : "Chromium"}
+                        >
+                          {labels === null
+                            ? t("about.engineInventoryUnknown")
+                            : !labels.length
+                              ? t("about.engineInventoryEmpty")
+                              : distribution === "donutos"
+                                ? t("about.engineInventoryLabels", {
+                                    labels: labels.join(", "),
+                                  })
+                                : labels.join(", ")}
+                        </DiagnosticRow>
+                      );
+                    })}
                     <DiagnosticRow label={t("about.portable")}>
                       {systemInfo &&
                         (systemInfo.portable

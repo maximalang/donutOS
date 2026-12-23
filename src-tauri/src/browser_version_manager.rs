@@ -171,7 +171,9 @@ impl BrowserVersionManager {
     cfg!(feature = "free") && browser == "wayfern"
   }
 
-  fn require_remote_source(browser: &str) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+  pub(crate) fn require_remote_source(
+    browser: &str,
+  ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     if Self::unavailable_remote_source(browser) {
       return Err("[DONUTOS_CATALOG_UNAVAILABLE] Wayfern release metadata is disabled in free builds; no verified download source. Existing installed engines are unaffected.".into());
     }

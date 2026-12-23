@@ -3389,6 +3389,9 @@
     "noOtherTargets": "선택된 다른 Wayfern 프로필이 없습니다"
   },
   "about": {
+    "engineInventoryUnknown": "설치된 엔진 등록 정보를 확인할 수 없습니다.",
+    "engineInventoryEmpty": "확인된 등록 버전이 없습니다.",
+    "engineInventoryLabels": "등록 이름: {{labels}}. 파일은 있지만 파일 자체의 버전은 확인되지 않았습니다.",
     "catalogueUnavailable": "이 빌드에는 이 엔진의 확인된 다운로드 출처가 없습니다. 설치된 버전은 별도로 표시됩니다.",
     "supportNoUpload": "보고서, 이메일 주소, 로그를 전송하지 않습니다. 프로젝트의 공개 이슈에서 공유할 내용을 직접 선택할 수 있습니다.",
     "openIssues": "프로젝트 이슈 열기",

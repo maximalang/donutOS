@@ -3389,6 +3389,9 @@
     "noOtherTargets": "Başka Wayfern profili seçilmedi"
   },
   "about": {
+    "engineInventoryUnknown": "Yüklü motor kayıtları doğrulanamadı.",
+    "engineInventoryEmpty": "Doğrulanmış kayıtlı sürüm yok.",
+    "engineInventoryLabels": "Kayıtlar: {{labels}}. Dosyalar mevcut; dosya içi sürümler doğrulanmadı.",
     "catalogueUnavailable": "Bu derlemede bu motor için doğrulanmış bir indirme kaynağı yok. Yüklü sürümler ayrı listelenir.",
     "supportNoUpload": "Rapor, e-posta adresi veya günlük gönderilmez. Projenin herkese açık sorunlarında ne paylaşacağınıza siz karar verirsiniz.",
     "openIssues": "Projenin sorun listesini aç",

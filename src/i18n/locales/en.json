@@ -3389,6 +3389,9 @@
     "noOtherTargets": "No other Wayfern profiles selected"
   },
   "about": {
+    "engineInventoryUnknown": "The installed-engine registry could not be verified.",
+    "engineInventoryEmpty": "No confirmed registered versions.",
+    "engineInventoryLabels": "Registered: {{labels}}. Files are present; their embedded versions have not been verified.",
     "catalogueUnavailable": "This build has no verified download source for this engine. Installed versions are listed separately.",
     "supportNoUpload": "No report, email address or logs will be sent. You can open the project’s public issues and decide what to share.",
     "openIssues": "Open project issues",

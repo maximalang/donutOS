@@ -3410,6 +3410,9 @@
     "noOtherTargets": "Aucun autre profil Wayfern sélectionné"
   },
   "about": {
+    "engineInventoryUnknown": "Impossible de vérifier le registre des moteurs installés.",
+    "engineInventoryEmpty": "Aucune version enregistrée confirmée.",
+    "engineInventoryLabels": "Identifiants enregistrés : {{labels}}. Les fichiers sont présents ; leurs versions internes ne sont pas vérifiées.",
     "catalogueUnavailable": "Cette version n’a pas de source de téléchargement vérifiée pour ce moteur. Les versions installées sont affichées séparément.",
     "supportNoUpload": "Aucun rapport, journal ni adresse e-mail ne sera envoyé. Vous choisissez quoi partager dans les tickets publics du projet.",
     "openIssues": "Ouvrir les tickets du projet",

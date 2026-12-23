@@ -3410,6 +3410,9 @@
     "noOtherTargets": "Nenhum outro perfil Wayfern selecionado"
   },
   "about": {
+    "engineInventoryUnknown": "Não foi possível verificar o registro dos mecanismos instalados.",
+    "engineInventoryEmpty": "Nenhuma versão registrada foi confirmada.",
+    "engineInventoryLabels": "Registros: {{labels}}. Os arquivos estão presentes; as versões internas não foram verificadas.",
     "catalogueUnavailable": "Esta compilação não tem uma fonte de download verificada para este mecanismo. As versões instaladas são exibidas separadamente.",
     "supportNoUpload": "Nenhum relatório, endereço de e-mail ou log será enviado. Você decide o que compartilhar nas questões públicas do projeto.",
     "openIssues": "Abrir questões do projeto",

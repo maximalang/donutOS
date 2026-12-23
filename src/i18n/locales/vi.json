@@ -3389,6 +3389,9 @@
     "noOtherTargets": "Chưa chọn profile Wayfern nào khác"
   },
   "about": {
+    "engineInventoryUnknown": "Không thể xác minh sổ đăng ký các bộ máy đã cài.",
+    "engineInventoryEmpty": "Không có phiên bản đã đăng ký nào được xác nhận.",
+    "engineInventoryLabels": "Nhãn đăng ký: {{labels}}. Đã tìm thấy tệp; chưa xác minh phiên bản bên trong tệp.",
     "catalogueUnavailable": "Bản dựng này không có nguồn tải đã xác minh cho bộ máy này. Các phiên bản đã cài đặt được liệt kê riêng.",
     "supportNoUpload": "Ứng dụng không gửi báo cáo, địa chỉ email hay nhật ký. Bạn tự chọn nội dung chia sẻ trên trang vấn đề công khai của dự án.",
     "openIssues": "Mở trang vấn đề của dự án",

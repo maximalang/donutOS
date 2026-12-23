@@ -315,6 +315,15 @@ impl ApiClient {
     &self,
     no_caching: bool,
   ) -> Result<WayfernVersionInfo, Box<dyn std::error::Error + Send + Sync>> {
+    // All callers, including direct downloads, must pass the distribution boundary before cache or HTTP.
+    crate::browser_version_manager::BrowserVersionManager::require_remote_source("wayfern")?;
+    self.fetch_publisher_engine_metadata(no_caching).await
+  }
+
+  async fn fetch_publisher_engine_metadata(
+    &self,
+    no_caching: bool,
+  ) -> Result<WayfernVersionInfo, Box<dyn std::error::Error + Send + Sync>> {
     if !no_caching {
       if let Some(cached_version) = self.load_cached_wayfern_version() {
         log::debug!(

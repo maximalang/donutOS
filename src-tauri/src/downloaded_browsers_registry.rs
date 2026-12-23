@@ -1762,13 +1762,44 @@ fn present_registered_versions(
   found
 }
 
+/// Read the source of registration independently of the stateful registry's recovery/default path.
+/// Missing means there are no confirmed registrations; corrupt/inaccessible/oversized is UNKNOWN.
+#[cfg(feature = "free")]
+fn read_registered_snapshot(path: &std::path::Path, browser: &str) -> Result<Vec<String>, String> {
+  use std::io::Read;
+  const LIMIT: u64 = 4 * 1024 * 1024;
+  const UNKNOWN: &str = "The engine registration file could not be verified.";
+  let file = match std::fs::File::open(path) {
+    Ok(file) => file,
+    Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+    Err(_) => return Err(UNKNOWN.into()),
+  };
+  let mut bytes = Vec::new();
+  file
+    .take(LIMIT + 1)
+    .read_to_end(&mut bytes)
+    .map_err(|_| UNKNOWN.to_string())?;
+  if bytes.len() as u64 > LIMIT {
+    return Err(UNKNOWN.into());
+  }
+  let data: RegistryData = serde_json::from_slice(&bytes).map_err(|_| UNKNOWN.to_string())?;
+  Ok(
+    data
+      .browsers
+      .get(browser)
+      .map(|v| v.keys().cloned().collect())
+      .unwrap_or_default(),
+  )
+}
+
 #[tauri::command]
 pub fn get_downloaded_browser_versions(browser_str: String) -> Result<Vec<String>, String> {
-  let registry = DownloadedBrowsersRegistry::instance();
-  let registered = registry.get_downloaded_versions(&browser_str);
   #[cfg(feature = "free")]
   {
     use crate::browser::{create_browser, BrowserType};
+    let path = DownloadedBrowsersRegistry::get_registry_path()
+      .map_err(|_| "Engine registration path unavailable".to_string())?;
+    let registered = read_registered_snapshot(&path, &browser_str)?;
     let kind = BrowserType::from_str(&browser_str)
       .map_err(|_| "Unsupported installed browser".to_string())?;
     let browser = create_browser(kind);
@@ -1778,7 +1809,7 @@ pub fn get_downloaded_browser_versions(browser_str: String) -> Result<Vec<String
     }))
   }
   #[cfg(not(feature = "free"))]
-  Ok(registered)
+  Ok(DownloadedBrowsersRegistry::instance().get_downloaded_versions(&browser_str))
 }
 
 #[tauri::command]
