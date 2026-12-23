@@ -182,7 +182,11 @@ fn negotiate_protocol_version(requested: Option<&str>) -> &'static str {
 }
 const SERVER_NAME: &str = "donut-browser";
 const SERVER_TITLE: &str = "Donut Browser";
-const SERVER_WEBSITE: &str = "https://donutbrowser.com";
+const SERVER_WEBSITE: &str = if cfg!(feature = "free") {
+  "https://github.com/maximalang/donutOS"
+} else {
+  "https://donutbrowser.com"
+};
 const SERVER_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// What a tool does to the world, as MCP tool annotations say it.
