@@ -3389,6 +3389,7 @@
     "noOtherTargets": "未选择其他 Wayfern 配置文件"
   },
   "about": {
+    "catalogueUnavailable": "此版本没有该引擎的已验证下载来源。已安装的版本会单独列出。",
     "supportNoUpload": "不会发送报告、电子邮件地址或日志。您可以打开项目的公开议题，自行决定分享哪些信息。",
     "openIssues": "打开项目议题",
     "manualReleases": "请手动查看 DonutOS 发布记录。此版本不会检查是否有更新。",

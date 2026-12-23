@@ -6,6 +6,7 @@ import i18n from "@/i18n";
 import { translateBackendError } from "@/lib/backend-errors";
 import { getBrowserDisplayName } from "@/lib/browser-utils";
 import { isOnboardingActive } from "@/lib/onboarding-signal";
+import { unverifiedEngineCatalogue } from "@/lib/owned-engine-catalog";
 import {
   dismissToast,
   showDownloadToast,
@@ -113,14 +114,17 @@ export function useBrowserDownload() {
       setAvailableVersions(githubReleases);
       return githubReleases;
     } catch (error) {
+      const unsupported = unverifiedEngineCatalogue(error);
+      if (unsupported) setAvailableVersions([]); // never relabel the previous browser's choices
       console.error("Failed to load versions:", error);
       showErrorToast(
         i18n.t("browserDownload.toast.fetchVersionsFailed", {
           browser: browserName,
         }),
         {
-          description:
-            error instanceof Error
+          description: unsupported
+            ? i18n.t("about.catalogueUnavailable")
+            : error instanceof Error
               ? error.message
               : i18n.t("common.errors.unknown"),
           duration: 4000,
@@ -177,14 +181,17 @@ export function useBrowserDownload() {
 
       return githubReleases;
     } catch (error) {
+      const unsupported = unverifiedEngineCatalogue(error);
+      if (unsupported) setAvailableVersions([]); // never relabel the previous browser's choices
       console.error("Failed to load versions:", error);
       showErrorToast(
         i18n.t("browserDownload.toast.fetchVersionsFailed", {
           browser: browserName,
         }),
         {
-          description:
-            error instanceof Error
+          description: unsupported
+            ? i18n.t("about.catalogueUnavailable")
+            : error instanceof Error
               ? error.message
               : i18n.t("common.errors.unknown"),
           duration: 4000,

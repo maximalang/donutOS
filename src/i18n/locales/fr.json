@@ -3410,6 +3410,7 @@
     "noOtherTargets": "Aucun autre profil Wayfern sélectionné"
   },
   "about": {
+    "catalogueUnavailable": "Cette version n’a pas de source de téléchargement vérifiée pour ce moteur. Les versions installées sont affichées séparément.",
     "supportNoUpload": "Aucun rapport, journal ni adresse e-mail ne sera envoyé. Vous choisissez quoi partager dans les tickets publics du projet.",
     "openIssues": "Ouvrir les tickets du projet",
     "manualReleases": "Consultez les versions de DonutOS manuellement. Cette version ne vérifie pas la disponibilité des mises à jour.",

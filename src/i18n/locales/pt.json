@@ -3410,6 +3410,7 @@
     "noOtherTargets": "Nenhum outro perfil Wayfern selecionado"
   },
   "about": {
+    "catalogueUnavailable": "Esta compilação não tem uma fonte de download verificada para este mecanismo. As versões instaladas são exibidas separadamente.",
     "supportNoUpload": "Nenhum relatório, endereço de e-mail ou log será enviado. Você decide o que compartilhar nas questões públicas do projeto.",
     "openIssues": "Abrir questões do projeto",
     "manualReleases": "Consulte as versões do DonutOS manualmente. Esta compilação não verifica se há atualizações.",

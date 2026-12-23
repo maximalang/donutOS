@@ -3389,6 +3389,7 @@
     "noOtherTargets": "Başka Wayfern profili seçilmedi"
   },
   "about": {
+    "catalogueUnavailable": "Bu derlemede bu motor için doğrulanmış bir indirme kaynağı yok. Yüklü sürümler ayrı listelenir.",
     "supportNoUpload": "Rapor, e-posta adresi veya günlük gönderilmez. Projenin herkese açık sorunlarında ne paylaşacağınıza siz karar verirsiniz.",
     "openIssues": "Projenin sorun listesini aç",
     "manualReleases": "DonutOS sürümlerini elle kontrol edin. Bu derleme güncellemeleri denetlemez.",

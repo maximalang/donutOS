@@ -172,7 +172,7 @@ export function AboutDialog({
     })
       .then(setWayfernVersions)
       .catch(() => {
-        setWayfernVersions([]);
+        setWayfernVersions(null);
       });
     return () => {
       mounted = false;
@@ -222,7 +222,7 @@ export function AboutDialog({
       `DonutOS ${systemInfo.app_version}`,
       `Channel: ${build.channel}`,
       `System: ${systemInfo.os} ${systemInfo.arch}`,
-      `Wayfern: ${wayfernVersions?.length ? wayfernVersions.join(", ") : "none"}`,
+      `Wayfern: ${wayfernVersions === null ? "unknown" : wayfernVersions.length ? wayfernVersions.join(", ") : "none"}`,
       `Portable: ${systemInfo.portable ? "yes" : "no"}`,
       `Language: ${i18n.language}`,
     ].join("\n");
@@ -446,10 +446,11 @@ export function AboutDialog({
                       {systemInfo && `${systemInfo.os} ${systemInfo.arch}`}
                     </DiagnosticRow>
                     <DiagnosticRow label="Wayfern">
-                      {wayfernVersions &&
-                        (wayfernVersions.length > 0
+                      {wayfernVersions === null
+                        ? "—"
+                        : wayfernVersions.length > 0
                           ? wayfernVersions.join(", ")
-                          : t("about.diagnostics.notInstalled"))}
+                          : t("about.diagnostics.notInstalled")}
                     </DiagnosticRow>
                     <DiagnosticRow label={t("about.portable")}>
                       {systemInfo &&

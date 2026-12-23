@@ -3,6 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef, useState } from "react";
 import i18n from "@/i18n";
 import { getBrowserDisplayName } from "@/lib/browser-utils";
+import { unverifiedEngineCatalogue } from "@/lib/owned-engine-catalog";
 import {
   showAutoUpdateToast,
   showErrorToast,
@@ -338,13 +339,15 @@ export function useVersionUpdater() {
 
       if (failedUpdates > 0) {
         showErrorToast(i18n.t("versionUpdater.toast.updateWithErrors"), {
-          description: i18n.t(
-            "versionUpdater.toast.updateWithErrorsDescription",
-            {
-              newVersions: totalNewVersions,
-              failedUpdates,
-            },
-          ),
+          description: results.every(
+            (r) =>
+              !r.updated_successfully && unverifiedEngineCatalogue(r.error),
+          )
+            ? i18n.t("about.catalogueUnavailable")
+            : i18n.t("versionUpdater.toast.updateWithErrorsDescription", {
+                newVersions: totalNewVersions,
+                failedUpdates,
+              }),
           duration: 5000,
         });
       } else if (totalNewVersions > 0) {

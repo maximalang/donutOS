@@ -1737,10 +1737,48 @@ pub async fn ensure_active_browsers_downloaded(
   Ok(downloaded)
 }
 
+/// A read-only view over registered versions, not a remote release list or a launch test.
+/// Do not use the repairing is_browser_downloaded() here: that can mutate the registry.
+#[cfg(feature = "free")]
+fn present_registered_versions(
+  versions: Vec<String>,
+  present: impl Fn(&str) -> bool,
+) -> Vec<String> {
+  let mut found: Vec<String> = versions
+    .into_iter()
+    .filter(|version| {
+      // Registry text is an identifier, not a path.
+      !version.is_empty()
+        && version.len() <= 96
+        && version.as_bytes()[0].is_ascii_alphanumeric()
+        && version
+          .bytes()
+          .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'-' | b'_' | b'+'))
+    })
+    .collect();
+  found.sort();
+  found.dedup();
+  found.retain(|version| present(version));
+  found
+}
+
 #[tauri::command]
 pub fn get_downloaded_browser_versions(browser_str: String) -> Result<Vec<String>, String> {
   let registry = DownloadedBrowsersRegistry::instance();
-  Ok(registry.get_downloaded_versions(&browser_str))
+  let registered = registry.get_downloaded_versions(&browser_str);
+  #[cfg(feature = "free")]
+  {
+    use crate::browser::{create_browser, BrowserType};
+    let kind = BrowserType::from_str(&browser_str)
+      .map_err(|_| "Unsupported installed browser".to_string())?;
+    let browser = create_browser(kind);
+    let root = crate::app_dirs::binaries_dir();
+    Ok(present_registered_versions(registered, |version| {
+      browser.is_version_downloaded(version, &root)
+    }))
+  }
+  #[cfg(not(feature = "free"))]
+  Ok(registered)
 }
 
 #[tauri::command]

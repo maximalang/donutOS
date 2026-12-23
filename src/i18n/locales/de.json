@@ -3389,6 +3389,7 @@
     "noOtherTargets": "Keine anderen Wayfern-Profile ausgewählt"
   },
   "about": {
+    "catalogueUnavailable": "Für diese Engine steht in dieser Version keine verifizierte Downloadquelle zur Verfügung. Installierte Versionen werden separat angezeigt.",
     "supportNoUpload": "Es werden weder Bericht noch E-Mail-Adresse oder Protokolle gesendet. Sie entscheiden selbst, was Sie öffentlich im Projekt teilen.",
     "openIssues": "Projekt-Issues öffnen",
     "manualReleases": "DonutOS-Veröffentlichungen bitte manuell prüfen. Diese Version sucht nicht nach Updates.",

@@ -164,8 +164,25 @@ impl BrowserVersionManager {
       .collect()
   }
 
+  // A local executable is not a distributable release or permission to fetch one.
+  // Until this distribution owns a verified source for a third-party engine, suppress
+  // its remote catalogue, including old cached candidates. Installed files are separate.
+  fn unavailable_remote_source(browser: &str) -> bool {
+    cfg!(feature = "free") && browser == "wayfern"
+  }
+
+  fn require_remote_source(browser: &str) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    if Self::unavailable_remote_source(browser) {
+      return Err("[DONUTOS_CATALOG_UNAVAILABLE] Wayfern release metadata is disabled in free builds; no verified download source. Existing installed engines are unaffected.".into());
+    }
+    Ok(())
+  }
+
   /// Get cached browser versions immediately (returns None if no cache exists)
   pub fn get_cached_browser_versions(&self, browser: &str) -> Option<Vec<String>> {
+    if Self::unavailable_remote_source(browser) {
+      return None;
+    }
     self
       .api_client
       .load_cached_versions(browser)
@@ -177,6 +194,9 @@ impl BrowserVersionManager {
     &self,
     browser: &str,
   ) -> Option<Vec<BrowserVersionInfo>> {
+    if Self::unavailable_remote_source(browser) {
+      return None;
+    }
     let cached_releases = self.api_client.load_cached_versions(browser)?;
 
     // Convert cached versions to detailed info (without dates since cache doesn't store them)
@@ -193,7 +213,7 @@ impl BrowserVersionManager {
 
   /// Check if cache should be updated (expired or doesn't exist)
   pub fn should_update_cache(&self, browser: &str) -> bool {
-    self.api_client.is_cache_expired(browser)
+    !Self::unavailable_remote_source(browser) && self.api_client.is_cache_expired(browser)
   }
 
   /// Get the latest Wayfern version (fresh cache first)
@@ -201,12 +221,7 @@ impl BrowserVersionManager {
     &self,
     browser: &str,
   ) -> Result<BrowserReleaseTypes, Box<dyn std::error::Error + Send + Sync>> {
-    #[cfg(feature = "free")]
-    if browser == "wayfern" {
-      return Err(
-        "Wayfern release metadata is disabled in free builds; use installed engines".into(),
-      );
-    }
+    Self::require_remote_source(browser)?;
 
     if browser == "chromium" {
       // The open engine ships from a pinned Chrome for Testing build: the
@@ -260,6 +275,15 @@ impl BrowserVersionManager {
 
   /// Fetch browser versions with new count information and optional caching
   pub async fn fetch_browser_versions_with_count(
+    &self,
+    browser: &str,
+    no_caching: bool,
+  ) -> Result<BrowserVersionsResult, Box<dyn std::error::Error + Send + Sync>> {
+    Self::require_remote_source(browser)?;
+    self.fetch_sourced_versions(browser, no_caching).await
+  }
+
+  async fn fetch_sourced_versions(
     &self,
     browser: &str,
     no_caching: bool,
@@ -355,6 +379,14 @@ impl BrowserVersionManager {
     &self,
     browser: &str,
   ) -> Result<usize, Box<dyn std::error::Error + Send + Sync>> {
+    Self::require_remote_source(browser)?;
+    self.update_sourced_versions(browser).await
+  }
+
+  async fn update_sourced_versions(
+    &self,
+    browser: &str,
+  ) -> Result<usize, Box<dyn std::error::Error + Send + Sync>> {
     // Get existing cached versions
     let existing_versions = self
       .api_client
@@ -423,6 +455,15 @@ impl BrowserVersionManager {
     "9ef3f471b7a6641b4224532522b29141ce3746e27d55788d88e2fd951f362579";
 
   pub fn get_download_info(
+    &self,
+    browser: &str,
+    version: &str,
+  ) -> Result<DownloadInfo, Box<dyn std::error::Error + Send + Sync>> {
+    Self::require_remote_source(browser)?;
+    self.sourced_download_info(browser, version)
+  }
+
+  fn sourced_download_info(
     &self,
     browser: &str,
     version: &str,
@@ -662,6 +703,31 @@ mod tests {
     }
   }
 
+  #[cfg(feature = "free")]
+  #[tokio::test]
+  async fn unknown_distribution_source_exposes_neither_an_update_nor_a_download() {
+    let manager = BrowserVersionManager::instance();
+    assert!(manager.get_cached_browser_versions("wayfern").is_none());
+    assert!(manager
+      .get_cached_browser_versions_detailed("wayfern")
+      .is_none());
+    assert!(!manager.should_update_cache("wayfern"));
+    assert!(manager
+      .fetch_browser_versions_with_count("wayfern", false)
+      .await
+      .is_err());
+    assert!(manager
+      .fetch_browser_versions_with_count("wayfern", true)
+      .await
+      .is_err());
+    assert!(manager
+      .update_browser_versions_incrementally("wayfern")
+      .await
+      .is_err());
+    assert!(manager.get_download_info("wayfern", "0.0.0").is_err());
+  }
+
+  #[cfg(not(feature = "free"))]
   #[test]
   fn test_get_download_info() {
     let service = BrowserVersionManager::instance();

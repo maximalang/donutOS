@@ -3389,6 +3389,7 @@
     "noOtherTargets": "No other Wayfern profiles selected"
   },
   "about": {
+    "catalogueUnavailable": "This build has no verified download source for this engine. Installed versions are listed separately.",
     "supportNoUpload": "No report, email address or logs will be sent. You can open the project’s public issues and decide what to share.",
     "openIssues": "Open project issues",
     "manualReleases": "Check DonutOS releases manually. This build does not verify whether an update is available.",

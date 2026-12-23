@@ -3389,6 +3389,7 @@
     "noOtherTargets": "Chưa chọn profile Wayfern nào khác"
   },
   "about": {
+    "catalogueUnavailable": "Bản dựng này không có nguồn tải đã xác minh cho bộ máy này. Các phiên bản đã cài đặt được liệt kê riêng.",
     "supportNoUpload": "Ứng dụng không gửi báo cáo, địa chỉ email hay nhật ký. Bạn tự chọn nội dung chia sẻ trên trang vấn đề công khai của dự án.",
     "openIssues": "Mở trang vấn đề của dự án",
     "manualReleases": "Vui lòng kiểm tra các bản phát hành DonutOS theo cách thủ công. Bản dựng này không kiểm tra bản cập nhật.",
