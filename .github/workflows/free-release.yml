@@ -10,6 +10,8 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - '.github/workflows/free-release.yml'
+      - 'scripts/package-free-portable.ps1'
+      - 'scripts/test_free_portable_package.py'
   workflow_dispatch:
 
 concurrency:
@@ -29,6 +31,9 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+
+      - name: Test release packaging with temporary fixtures
+        run: python scripts/test_free_portable_package.py
 
       # pnpm must be on PATH BEFORE setup-node: its `cache: pnpm` resolves
       # the store through the pnpm executable and fails with
@@ -71,22 +76,7 @@ jobs:
           $src = $cands | Where-Object { Test-Path "$_\donutbrowser.exe" } | Select-Object -First 1
           if (-not $src) { throw "donutbrowser.exe not found in: $($cands -join ', ')" }
           "bundle source: $src"
-          $dst = "DonutOS-portable"
-          mkdir $dst -Force | Out-Null
-
-          Copy-Item "$src\donutbrowser.exe" "$dst\DonutOS.exe" -Force
-          Copy-Item "$src\donut-proxy.exe" "$dst\" -ErrorAction SilentlyContinue
-          Copy-Item "$src\xray.exe" "$dst\" -ErrorAction SilentlyContinue
-
-          if (Test-Path "$src\resources") {
-            Copy-Item "$src\resources" "$dst\" -Recurse -Force
-          }
-
-          New-Item "$dst\.portable" -Force | Out-Null
-          mkdir "$dst\config" -Force | Out-Null
-          ([guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')) | Set-Content "$dst\config\automation-token.txt"
-
-          Compress-Archive -Path $dst -DestinationPath "DonutOS-portable-x64.zip" -Force
+          ./scripts/package-free-portable.ps1 -SourceDirectory $src -OutputDirectory $PWD
 
       - uses: actions/upload-artifact@v4
         with:
@@ -106,7 +96,7 @@ jobs:
             - Portable Windows x64 executable
             - Proxy and xray binaries
             - No vendor cloud integration (local only)
-            - Automation-ready config with bearer token
+            - Local automation provisions its own credential on first use; no credential is bundled
             
             **Quick start:**
             1. Extract zip
